@@ -1,3 +1,5 @@
+## Update to Minecraft 26.4
+
 ### Packed Up 1.1.2a
 - Fixed crash on dedicated server with TrashSlot
 

@@ -10,7 +10,8 @@
     "ServerPlayerMixin"
   ],
   "client": [
-    "GuiMixin"
+    "GuiMixin",
+    "MouseHandlerAccessor"
   ],
   "server": [],
   "injectors": {

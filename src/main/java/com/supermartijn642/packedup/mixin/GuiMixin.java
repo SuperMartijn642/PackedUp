@@ -40,8 +40,8 @@ public class GuiMixin {
         if(!this.hadBackpackOpen)
             return;
         if(this.screen instanceof WidgetContainerScreen<?,?> s && s.getWidget() instanceof BackpackContainerScreen){
-            this.lastMouseX = this.minecraft.mouseHandler.xpos();
-            this.lastMouseY = this.minecraft.mouseHandler.ypos();
+            this.lastMouseX = ((MouseHandlerAccessor)this.minecraft.mouseHandler).packedupGetXPos();
+            this.lastMouseY = ((MouseHandlerAccessor)this.minecraft.mouseHandler).packedupGetYPos();
         }else
             this.hadBackpackOpen = false;
     }
