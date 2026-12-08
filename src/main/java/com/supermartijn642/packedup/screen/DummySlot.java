@@ -10,7 +10,7 @@ import net.minecraft.world.item.ItemStack;
 public class DummySlot extends Slot {
 
     public DummySlot(Container container, int index, int x, int y){
-        super(container, index, x, y);
+        super(container, index, x, y, Section.CONTAINER);
     }
 
     @Override
