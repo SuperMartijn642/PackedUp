@@ -62,28 +62,28 @@ public class BackpackContainer extends BaseContainer {
         for(int row = 0; row < 3; row++){
             for(int column = 0; column < 9; column++){
                 if(this.bagSlot == row * 9 + column + 9)
-                    this.addSlot(new Slot(this.player.getInventory(), row * 9 + column + 9, x + 18 * column, y + 18 * row) {
+                    this.addSlot(new Slot(this.player.getInventory(), row * 9 + column + 9, x + 18 * column, y + 18 * row, Slot.Section.INVENTORY) {
                         @Override
                         public boolean mayPickup(Player player){
                             return false;
                         }
                     });
                 else
-                    this.addSlot(new Slot(this.player.getInventory(), row * 9 + column + 9, x + 18 * column, y + 18 * row));
+                    this.addSlot(new Slot(this.player.getInventory(), row * 9 + column + 9, x + 18 * column, y + 18 * row, Slot.Section.INVENTORY));
             }
         }
 
         // hot bar
         for(int column = 0; column < 9; column++){
             if(this.bagSlot == column)
-                this.addSlot(new Slot(this.player.getInventory(), column, x + 18 * column, y + 58) {
+                this.addSlot(new Slot(this.player.getInventory(), column, x + 18 * column, y + 58, Slot.Section.HOTBAR) {
                     @Override
                     public boolean mayPickup(Player player){
                         return false;
                     }
                 });
             else
-                this.addSlot(new Slot(this.player.getInventory(), column, x + 18 * column, y + 58));
+                this.addSlot(new Slot(this.player.getInventory(), column, x + 18 * column, y + 58, Slot.Section.HOTBAR));
         }
     }
 
