@@ -39,6 +39,7 @@ public class BackpackInventory {
     public Set<Integer> bagsThisBagIsDirectlyIn = new HashSet<>();
     public int layer;
     private boolean readFailed;
+    private boolean dirty;
 
     public BackpackInventory(boolean remote, int inventoryIndex, int slots, Set<Integer> bagsInThisBag, Set<Integer> bagsThisBagIsIn, int layer){
         this.remote = remote;
@@ -72,6 +73,7 @@ public class BackpackInventory {
 
     public ItemStack extractItem(int slot, int amount){
         this.readFailed = false;
+        this.markDirty();
         ItemStack stack = this.stacks.get(slot);
         int count = Math.min(amount, stack.getCount());
         ItemStack result = stack.copy();
@@ -137,6 +139,7 @@ public class BackpackInventory {
             }catch(AtomicMoveNotSupportedException e){
                 Files.move(tempPath, path, StandardCopyOption.REPLACE_EXISTING);
             }
+            this.dirty = false;
         }catch(IOException e){
             PackedUp.LOGGER.error("Failed to save backpack inventory file '" + path + "'!", e);
             try{
@@ -167,6 +170,9 @@ public class BackpackInventory {
         }
         // Obtain data version the inventory was written in, if not present, assume Minecraft 1.20.4
         int dataVersion = compound.getIntOr("version", 3700);
+        // Write the file again in the current format
+        if(dataVersion != SharedConstants.getCurrentVersion().getDataVersion().getVersion() || !compound.contains("stacks"))
+            this.markDirty();
         this.stacks.clear();
         int size = compound.getInt("stacks").or(() -> compound.getInt("rows").map(i -> i * 9)).or(() -> compound.getInt("slots")).orElse(0); // Do this for compatibility with older versions
         for(int slot = 0; slot < size; slot++){
@@ -187,6 +193,7 @@ public class BackpackInventory {
 
     public void setStackInSlot(int slot, ItemStack stack){
         this.readFailed = false;
+        this.markDirty();
         this.stacks.set(slot, stack);
 
         if(!this.remote)
@@ -231,8 +238,10 @@ public class BackpackInventory {
 
     public int adjustSize(int rows, int columns){
         int slots = rows * columns;
-        while(this.stacks.size() < slots)
+        while(this.stacks.size() < slots){
             this.stacks.add(ItemStack.EMPTY);
+            this.markDirty();
+        }
 
         // Move stacks outside the configured size into empty slots
         int emptySlot = 0;
@@ -245,6 +254,7 @@ public class BackpackInventory {
             if(emptySlot < slot){
                 this.stacks.set(emptySlot, stack);
                 this.stacks.set(slot, ItemStack.EMPTY);
+                this.markDirty();
             }
         }
 
@@ -257,6 +267,14 @@ public class BackpackInventory {
 
     public List<ItemStack> getStacks(){
         return this.stacks;
+    }
+
+    public void markDirty(){
+        this.dirty = true;
+    }
+
+    public boolean isDirty(){
+        return this.dirty;
     }
 
     private boolean isBagAllowed(ItemStack bag){

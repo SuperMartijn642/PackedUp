@@ -18,9 +18,7 @@ import net.minecraftforge.fml.common.Mod;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
 
@@ -69,6 +67,7 @@ public class BackpackStorageManager {
     public static int createInventoryIndex(BackpackType type){
         int index = inventoryIndex++;
         BackpackInventory inventory = new BackpackInventory(false, index, type.getSlots());
+        inventory.markDirty();
         inventories.put(index, inventory);
 
         // Write the inventory straight away to reserve the index
@@ -83,20 +82,30 @@ public class BackpackStorageManager {
     }
 
     public static void save(HolderLookup.Provider provider){
-        try{
-            Files.createDirectories(directory);
-        }catch(IOException e){
-            e.printStackTrace();
-            return;
+        boolean createdDirectory = false;
+        for(Map.Entry<Integer,BackpackInventory> entry : inventories.entrySet()){
+            BackpackInventory inventory = entry.getValue();
+            if(!inventory.isDirty())
+                continue;
+            if(!createdDirectory){
+                try{
+                    Files.createDirectories(directory);
+                }catch(IOException e){
+                    PackedUp.LOGGER.error("Failed to create backpack inventory directory '" + directory + "'!", e);
+                    return;
+                }
+                createdDirectory = true;
+            }
+            inventory.save(directory.resolve("inventory" + entry.getKey() + ".nbt"), provider);
         }
-        for(int i : inventories.keySet())
-            inventories.get(i).save(directory.resolve("inventory" + i + ".nbt"), provider);
         lastSaveTimestamp = System.currentTimeMillis();
     }
 
     public static void load(HolderLookup.Provider provider){
         inventories.clear();
         Holder<Integer> highest = new Holder<>(-1);
+        Map<Integer,List<Set<Integer>>> storedBags = new HashMap<>();
+        Map<Integer,Integer> storedLayers = new HashMap<>();
         if(Files.exists(directory)){
             try(Stream<Path> files = Files.list(directory)){
                 files.forEach(file -> {
@@ -117,10 +126,13 @@ public class BackpackStorageManager {
                     // for validation
                     BackpackInventory inventory = new BackpackInventory(false, index);
                     inventory.load(file, provider);
-                    inventory.bagsThisBagIsIn.clear();
-                    inventory.bagsThisBagIsDirectlyIn.clear();
-                    inventory.bagsInThisBag.clear();
-                    inventory.bagsDirectlyInThisBag.clear();
+                    // Keep the stored relations to check whether they changed
+                    storedBags.put(index, List.of(inventory.bagsThisBagIsIn, inventory.bagsThisBagIsDirectlyIn, inventory.bagsInThisBag, inventory.bagsDirectlyInThisBag));
+                    storedLayers.put(index, inventory.layer);
+                    inventory.bagsThisBagIsIn = new HashSet<>();
+                    inventory.bagsThisBagIsDirectlyIn = new HashSet<>();
+                    inventory.bagsInThisBag = new HashSet<>();
+                    inventory.bagsDirectlyInThisBag = new HashSet<>();
                     inventory.layer = 0;
                     inventories.put(index, inventory);
                 });
@@ -140,6 +152,7 @@ public class BackpackStorageManager {
                     int index = stack.get(BackpackItem.INVENTORY_ID);
                     if(!inventories.containsKey(index)){
                         stack.remove(BackpackItem.INVENTORY_ID);
+                        inventory.markDirty();
                         continue;
                     }
                     inventory.bagsDirectlyInThisBag.add(index);
@@ -152,6 +165,15 @@ public class BackpackStorageManager {
             BackpackInventory inventory = entry.getValue();
             inventory.layer = getBagsThisBagIsIn(entry.getKey(), inventory.bagsThisBagIsIn);
             getBagsInThisBag(entry.getKey(), inventory.bagsInThisBag);
+
+            // Only write inventories whose relations changed
+            List<Set<Integer>> bags = storedBags.get(entry.getKey());
+            if(inventory.layer != storedLayers.get(entry.getKey())
+                || !inventory.bagsThisBagIsIn.equals(bags.get(0))
+                || !inventory.bagsThisBagIsDirectlyIn.equals(bags.get(1))
+                || !inventory.bagsInThisBag.equals(bags.get(2))
+                || !inventory.bagsDirectlyInThisBag.equals(bags.get(3)))
+                inventory.markDirty();
         }
 
         save(provider);
@@ -209,6 +231,8 @@ public class BackpackStorageManager {
             return;
         inventory.bagsThisBagIsDirectlyIn.add(to);
         parent.bagsDirectlyInThisBag.add(index);
+        inventory.markDirty();
+        parent.markDirty();
         updateRelativeBags(index, to);
     }
 
@@ -219,6 +243,8 @@ public class BackpackStorageManager {
             return;
         inventory.bagsThisBagIsDirectlyIn.remove(from);
         parent.bagsDirectlyInThisBag.remove(index);
+        inventory.markDirty();
+        parent.markDirty();
         updateRelativeBags(index, from);
     }
 
@@ -236,6 +262,7 @@ public class BackpackStorageManager {
                 continue;
             inv.bagsInThisBag.clear();
             getBagsInThisBag(id, inv.bagsInThisBag);
+            inv.markDirty();
         }
 
         for(int id : bagsAfter){
@@ -244,6 +271,7 @@ public class BackpackStorageManager {
                 continue;
             inv.bagsThisBagIsIn.clear();
             inv.layer = getBagsThisBagIsIn(id, inv.bagsThisBagIsIn);
+            inv.markDirty();
         }
     }
 }
