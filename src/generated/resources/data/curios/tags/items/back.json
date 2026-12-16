@@ -2,23 +2,11 @@
   "replace": false,
   "values": [
     {
-      "id": "packedup:copperbackpack",
-      "required": true
-    },
-    {
-      "id": "packedup:silverbackpack",
-      "required": true
-    },
-    {
-      "id": "packedup:ironbackpack",
-      "required": true
-    },
-    {
       "id": "packedup:basicbackpack",
       "required": true
     },
     {
-      "id": "packedup:obsidianbackpack",
+      "id": "packedup:copperbackpack",
       "required": true
     },
     {
@@ -27,6 +15,18 @@
     },
     {
       "id": "packedup:goldbackpack",
+      "required": true
+    },
+    {
+      "id": "packedup:ironbackpack",
+      "required": true
+    },
+    {
+      "id": "packedup:obsidianbackpack",
+      "required": true
+    },
+    {
+      "id": "packedup:silverbackpack",
       "required": true
     }
   ]
