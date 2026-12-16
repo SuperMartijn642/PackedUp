@@ -11,10 +11,6 @@ import net.minecraft.world.item.crafting.CraftingBookCategory;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.ShapedRecipe;
 import net.minecraft.world.item.crafting.ShapedRecipePattern;
-import net.minecraft.world.item.enchantment.Enchantment;
-import net.minecraft.world.item.enchantment.EnchantmentHelper;
-
-import java.util.Map;
 
 /**
  * Created 2/8/2020 by SuperMartijn642
@@ -44,11 +40,7 @@ public class BackpackUpgradeRecipe extends ShapedRecipe {
             ItemStack stack = inventory.getItem(index);
             if(!stack.isEmpty() && stack.getItem() instanceof BackpackItem){
                 ItemStack result = this.getResultItem(registryAccess).copy();
-                result.setTag(stack.getTag());
-                if(stack.hasCustomHoverName())
-                    result.setHoverName(stack.getHoverName());
-                for(Map.Entry<Enchantment,Integer> enchant : EnchantmentHelper.getEnchantments(stack).entrySet())
-                    result.enchant(enchant.getKey(), enchant.getValue());
+                result.setTag(stack.getTag() == null ? null : stack.getTag().copy());
                 return result;
             }
         }
