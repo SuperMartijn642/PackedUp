@@ -1,5 +1,6 @@
 package com.supermartijn642.packedup;
 
+import com.supermartijn642.core.CommonUtils;
 import com.supermartijn642.core.gui.BaseContainerType;
 import com.supermartijn642.core.item.CreativeItemGroup;
 import com.supermartijn642.core.network.PacketChannel;
@@ -17,6 +18,7 @@ import net.fabricmc.api.ModInitializer;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTab;
+import org.slf4j.Logger;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -26,6 +28,8 @@ import java.util.stream.Stream;
  * Created 2/7/2020 by SuperMartijn642
  */
 public class PackedUp implements ModInitializer {
+
+    public static final Logger LOGGER = CommonUtils.getLogger("packedup");
 
     public static final PacketChannel CHANNEL = PacketChannel.create("packedup");
 
