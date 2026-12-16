@@ -18,7 +18,6 @@ import net.minecraft.util.text.ITextComponent;
  */
 public class BackpackCustomizationScreen extends ItemBaseWidget {
 
-    private static final int MAX_NAME_CHARACTER_COUNT = 23;
     private static final ITextComponent TITLE = TextComponents.translation("packedup.customization_screen.title").get();
 
     private final EnumHand hand;
@@ -41,7 +40,7 @@ public class BackpackCustomizationScreen extends ItemBaseWidget {
     protected void addWidgets(ItemStack stack){
         String currentName = TextComponents.itemStack(stack).format();
         String defaultName = TextComponents.item(stack.getItem()).format();
-        this.nameField = this.addWidget(new TextFieldWidget(34, 20, 150, 20, currentName, MAX_NAME_CHARACTER_COUNT,
+        this.nameField = this.addWidget(new TextFieldWidget(34, 20, 150, 20, currentName, PacketRename.MAX_NAME_LENGTH,
             name -> PackedUp.CHANNEL.sendToServer(new PacketRename(this.hand, name))
         ));
         this.nameField.setSuggestion(defaultName);
