@@ -1,11 +1,13 @@
 package com.supermartijn642.packedup;
 
+import com.supermartijn642.core.CommonUtils;
 import com.supermartijn642.core.gui.BaseContainerType;
 import com.supermartijn642.core.item.CreativeItemGroup;
 import com.supermartijn642.core.network.PacketChannel;
 import com.supermartijn642.core.registry.GeneratorRegistrationHandler;
 import com.supermartijn642.core.registry.RegistrationHandler;
 import com.supermartijn642.core.registry.RegistryEntryAcceptor;
+import com.supermartijn642.packedup.compat.PackedUpTrinketsIntegration;
 import com.supermartijn642.packedup.generators.*;
 import com.supermartijn642.packedup.packets.PacketOpenBag;
 import com.supermartijn642.packedup.packets.PacketRename;
@@ -54,6 +56,8 @@ public class PackedUp implements ModInitializer {
         CHANNEL.registerMessage(PacketSetIcon.class, PacketSetIcon::new, true);
 
         BackpackStorageManager.registerEventListeners();
+        if(CommonUtils.isModLoaded("trinkets"))
+            PackedUpTrinketsIntegration.registerDropRule();
 
         register();
         registerGenerators();
