@@ -18,6 +18,7 @@ import com.supermartijn642.packedup.storage.BackpackStorageManager;
 import net.fabricmc.api.ModInitializer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTab;
+import org.slf4j.Logger;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -26,6 +27,8 @@ import java.util.Set;
  * Created 2/7/2020 by SuperMartijn642
  */
 public class PackedUp implements ModInitializer {
+
+    public static final Logger LOGGER = CommonUtils.getLogger("packedup");
 
     public static final PacketChannel CHANNEL = PacketChannel.create("packedup");
 
