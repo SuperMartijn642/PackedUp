@@ -2,9 +2,9 @@ package com.supermartijn642.packedup;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.serialization.MapCodec;
-import com.supermartijn642.core.ClientUtils;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.item.ItemModel;
+import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.item.TrackingItemStackRenderState;
 import net.minecraft.client.renderer.special.SpecialModelRenderer;
 import net.minecraft.world.item.ItemDisplayContext;
@@ -20,11 +20,11 @@ import java.util.function.Consumer;
 public class BackpackIconRenderer implements ItemModel.Unbaked {
 
     public static final MapCodec<BackpackIconRenderer> CODEC = MapCodec.unit(new BackpackIconRenderer());
-    private static final SpecialModelRenderer<ItemStack> ICON_RENDERER = new SpecialModelRenderer<>() {
+    private static final SpecialModelRenderer<ItemStackRenderState> ICON_RENDERER = new SpecialModelRenderer<>() {
         private static final ThreadLocal<Boolean> RECURSION_GUARD = ThreadLocal.withInitial(() -> false);
 
         @Override
-        public void submit(ItemStack icon, ItemDisplayContext displayContext, PoseStack poseStack, SubmitNodeCollector output, int combinedLight, int combinedOverlay, boolean hasFoil, int k){
+        public void submit(ItemStackRenderState state, ItemDisplayContext displayContext, PoseStack poseStack, SubmitNodeCollector output, int combinedLight, int combinedOverlay, boolean hasFoil, int k){
             // Render the icon
             if(RECURSION_GUARD.get() == Boolean.TRUE)
                 return;
@@ -32,9 +32,7 @@ public class BackpackIconRenderer implements ItemModel.Unbaked {
             poseStack.pushPose();
             poseStack.translate(0.5f, 0.4f, 1);
             poseStack.scale(0.7f, 0.7f, 0.7f);
-            TrackingItemStackRenderState trackingItemStackRenderState = new TrackingItemStackRenderState();
-            ClientUtils.getMinecraft().getItemModelResolver().updateForTopItem(trackingItemStackRenderState, icon, ItemDisplayContext.GUI, null, null, k);
-            trackingItemStackRenderState.submit(poseStack, output, combinedLight, combinedOverlay, k);
+            state.submit(poseStack, output, combinedLight, combinedOverlay, k);
             poseStack.popPose();
             RECURSION_GUARD.remove();
         }
@@ -44,7 +42,7 @@ public class BackpackIconRenderer implements ItemModel.Unbaked {
         }
 
         @Override
-        public @Nullable ItemStack extractArgument(ItemStack stack){
+        public @Nullable ItemStackRenderState extractArgument(ItemStack stack){
             return null;
         }
     };
@@ -64,8 +62,12 @@ public class BackpackIconRenderer implements ItemModel.Unbaked {
             ItemStack icon = BackpackItem.getIcon(stack);
             // Add the renderer for the icon
             if(!icon.isEmpty()){
-                renderState.newLayer().setupSpecialModel(ICON_RENDERER, icon);
-                renderState.appendModelIdentityElement(icon.getItem());
+                TrackingItemStackRenderState iconState = new TrackingItemStackRenderState();
+                modelResolver.updateForTopItem(iconState, icon, ItemDisplayContext.GUI, level, entity, someRandomId);
+                renderState.newLayer().setupSpecialModel(ICON_RENDERER, iconState);
+                renderState.appendModelIdentityElement(iconState.getModelIdentity());
+                if(iconState.isAnimated())
+                    renderState.setAnimated();
             }
         };
     }
