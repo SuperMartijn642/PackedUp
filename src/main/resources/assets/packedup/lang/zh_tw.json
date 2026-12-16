@@ -12,7 +12,7 @@
   "packedup.backpacks.info.inventory_index": "背包ID: %d",
   "packedup.rename_screen.title": "背包名稱",
   "packedup.rename_screen.name_field": "背包名稱:",
-  "packedup.keys.category": "Packed Up",
+  "key.category.packedup.keys": "Packed Up",
   "packedup.keys.openbag": "開啟背包",
   "packedup.advancement.basic_backpack.title": "收拾好!",
   "packedup.advancement.basic_backpack.description": "製作背包",
