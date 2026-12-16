@@ -1,10 +1,10 @@
 {
   "replace": false,
   "values": [
-    "packedup:goldbackpack",
-    "packedup:diamondbackpack",
     "packedup:basicbackpack",
     "packedup:copperbackpack",
+    "packedup:diamondbackpack",
+    "packedup:goldbackpack",
     "packedup:ironbackpack",
     "packedup:obsidianbackpack",
     "packedup:silverbackpack"
