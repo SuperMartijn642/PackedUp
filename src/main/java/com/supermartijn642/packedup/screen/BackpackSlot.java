@@ -38,6 +38,11 @@ public class BackpackSlot extends DummySlot {
     }
 
     @Override
+    public void setChanged(){
+        this.inventory.markDirty();
+    }
+
+    @Override
     public boolean mayPlace(ItemStack stack){
         return this.inventory.isItemValid(stack);
     }
@@ -99,6 +104,7 @@ public class BackpackSlot extends DummySlot {
 
         @Override
         public void setChanged(){
+            this.inventory.markDirty();
         }
 
         @Override
