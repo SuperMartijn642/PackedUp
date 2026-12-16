@@ -26,7 +26,7 @@ public class BackpackContainerScreen extends BaseContainerWidget<BackpackContain
     @Override
     public void initialize(){
         super.initialize();
-        this.displayName = trimText(this.container.bagName, this.container.type.getColumns() * 18);
+        this.displayName = trimText(this.container.bagName, this.container.columns * 18);
     }
 
     @Override
@@ -36,25 +36,25 @@ public class BackpackContainerScreen extends BaseContainerWidget<BackpackContain
 
     @Override
     public int width(){
-        return this.container.type.getColumns() > 9 ? 14 + this.container.type.getColumns() * 18 : 176;
+        return this.container.columns > 9 ? 14 + this.container.columns * 18 : 176;
     }
 
     @Override
     public int height(){
-        return 112 + 18 * this.container.type.getRows();
+        return 112 + 18 * this.container.rows;
     }
 
     @Override
     public void renderBackground(WidgetRenderContext context, GuiGraphicsHelper graphics, int mouseX, int mouseY){
-        if(this.container.type.getColumns() == 9)
+        if(this.container.columns == 9)
             graphics.submitDefaultScreenBackground(0, 0, this.width(), this.height());
         else{
-            int backpackWidth = this.container.type.getColumns() * 18 + 14;
+            int backpackWidth = this.container.columns * 18 + 14;
             int offset = (this.width() - backpackWidth) / 2;
-            int height = this.container.type.getRows() * 18 + 23;
+            int height = this.container.rows * 18 + 23;
             graphics.submitDefaultScreenBackground(offset, 0, backpackWidth, height);
             graphics.submitDefaultScreenBackground(Math.max(0, (backpackWidth - 176) / 2f), height - 9, 176, this.height() - height + 9);
-            if(this.container.type.getColumns() > 9){
+            if(this.container.columns > 9){
                 graphics.submitSprite(CORNERS, Math.max(0, (backpackWidth - 176) / 2f), height - 3, 3, 3, p -> p.uv(0, 0, 0.5f, 0.5f));
                 graphics.submitSprite(CORNERS, Math.max(0, (backpackWidth - 176) / 2f) + 176 - 3, height - 3, 3, 3, p -> p.uv(0.5f, 0, 0.5f, 0.5f));
                 graphics.submitRectangle(Math.max(0, (backpackWidth - 176) / 2f), height - 9, 176, 6, p -> p.color(0xffC6C6C6));
@@ -69,7 +69,7 @@ public class BackpackContainerScreen extends BaseContainerWidget<BackpackContain
 
     @Override
     public void renderForeground(WidgetRenderContext context, GuiGraphicsHelper graphics, int mouseX, int mouseY){
-        int offset = (this.container.type.getColumns() - 9) * 18 / 2;
+        int offset = (this.container.columns - 9) * 18 / 2;
         graphics.submitText(this.displayName, 8 - Math.min(0, offset), 6, p -> p.color(4210752));
         graphics.submitText(ClientUtils.getPlayer().getInventory().getDisplayName(), 8 + Math.max(0, offset), this.height() - 96 + 3, p -> p.color(4210752));
 
