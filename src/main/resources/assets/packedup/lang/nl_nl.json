@@ -1,13 +1,13 @@
 {
-  "item.packedup.basicbackpack": "Rugzak",
-  "item.packedup.ironbackpack": "Ijzeren Rugzak",
-  "item.packedup.copperbackpack": "Koperen Rugzak",
-  "item.packedup.silverbackpack": "Zilveren Rugzak",
-  "item.packedup.goldbackpack": "Gouden Rugzak",
-  "item.packedup.diamondbackpack": "Diamanten Rugzak",
-  "item.packedup.obsidianbackpack": "Obsidiaan Rugzak",
+  "packedup.item.basicbackpack": "Rugzak",
+  "packedup.item.ironbackpack": "Ijzeren Rugzak",
+  "packedup.item.copperbackpack": "Koperen Rugzak",
+  "packedup.item.silverbackpack": "Zilveren Rugzak",
+  "packedup.item.goldbackpack": "Gouden Rugzak",
+  "packedup.item.diamondbackpack": "Diamanten Rugzak",
+  "packedup.item.obsidianbackpack": "Obsidiaan Rugzak",
   "gui.packedup.title": "Rugzak Naam",
   "gui.packedup.name": "Rugzak Naam:",
-  "keys.category.packedup": "Packed Up",
-  "keys.packedup.openbag": "Rugzak Openen"
+  "key.category.packedup.keys": "Packed Up",
+  "packedup.keys.openbag": "Rugzak Openen"
 }
