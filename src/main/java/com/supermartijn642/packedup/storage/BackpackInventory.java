@@ -4,6 +4,7 @@ import com.mojang.serialization.DataResult;
 import com.mojang.serialization.Dynamic;
 import com.supermartijn642.packedup.BackpackItem;
 import com.supermartijn642.packedup.BackpackType;
+import com.supermartijn642.packedup.PackedUp;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
@@ -21,7 +22,11 @@ import net.minecraft.world.item.component.BundleContents;
 import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.level.block.ShulkerBoxBlock;
 
+import java.io.IOException;
+import java.nio.file.AtomicMoveNotSupportedException;
+import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.*;
 
 /**
@@ -38,6 +43,7 @@ public class BackpackInventory {
     public Set<Integer> bagsThisBagIsIn = new HashSet<>();
     public Set<Integer> bagsThisBagIsDirectlyIn = new HashSet<>();
     public int layer;
+    private boolean readFailed;
 
     public BackpackInventory(boolean remote, int inventoryIndex, int slots, Set<Integer> bagsInThisBag, Set<Integer> bagsThisBagIsIn, int layer){
         this.remote = remote;
@@ -70,6 +76,7 @@ public class BackpackInventory {
     }
 
     public ItemStack extractItem(int slot, int amount){
+        this.readFailed = false;
         ItemStack stack = this.stacks.get(slot);
         int count = Math.min(amount, stack.getCount());
         ItemStack result = stack.copy();
@@ -115,6 +122,10 @@ public class BackpackInventory {
     }
 
     public void save(Path path, HolderLookup.Provider provider){
+        // Don't overwrite a file which could not be read until the contents change
+        if(this.readFailed)
+            return;
+
         CompoundTag compound = new CompoundTag();
         compound.putInt("stacks", this.stacks.size());
         for(int slot = 0; slot < this.stacks.size(); slot++)
@@ -127,10 +138,21 @@ public class BackpackInventory {
         compound.putInt("layer", this.layer);
         // Add the data version the file was written in, so it can be used by DataFixerUpper when loading backpack inventories
         compound.putInt("version", SharedConstants.getCurrentVersion().dataVersion().version());
+        // Write to a temporary file first, so the old file stays intact when writing fails
+        Path tempPath = path.resolveSibling(path.getFileName() + ".tmp");
         try{
-            NbtIo.write(compound, path);
-        }catch(Exception e){
-            e.printStackTrace();
+            NbtIo.write(compound, tempPath);
+            try{
+                Files.move(tempPath, path, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+            }catch(AtomicMoveNotSupportedException e){
+                Files.move(tempPath, path, StandardCopyOption.REPLACE_EXISTING);
+            }
+        }catch(IOException e){
+            PackedUp.LOGGER.error("Failed to save backpack inventory file '" + path + "'!", e);
+            try{
+                Files.deleteIfExists(tempPath);
+            }catch(IOException ignore){
+            }
         }
     }
 
@@ -138,8 +160,19 @@ public class BackpackInventory {
         CompoundTag compound;
         try{
             compound = NbtIo.read(path);
+            if(compound == null)
+                throw new IOException("File '" + path + "' does not exist!");
         }catch(Exception e){
-            e.printStackTrace();
+            PackedUp.LOGGER.error("Failed to read backpack inventory file '" + path + "', it will not be overwritten until the backpack's contents change!", e);
+            this.readFailed = true;
+            // Keep a copy of the first damaged file
+            Path corruptPath = path.resolveSibling(path.getFileName() + ".corrupt");
+            try{
+                if(Files.exists(path) && !Files.exists(corruptPath))
+                    Files.copy(path, corruptPath);
+            }catch(IOException e2){
+                PackedUp.LOGGER.error("Failed to copy damaged backpack inventory file '" + path + "' to '" + corruptPath + "'!", e2);
+            }
             return;
         }
         // Obtain data version the inventory was written in, if not present, assume Minecraft 1.20.4
@@ -167,6 +200,7 @@ public class BackpackInventory {
     }
 
     public void setStackInSlot(int slot, ItemStack stack){
+        this.readFailed = false;
         this.stacks.set(slot, stack);
 
         if(!this.remote)
