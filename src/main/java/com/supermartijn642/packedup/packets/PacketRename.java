@@ -15,6 +15,8 @@ import net.minecraft.world.item.ItemStack;
  */
 public class PacketRename implements BasePacket {
 
+    public static final int MAX_NAME_LENGTH = 23;
+
     private InteractionHand hand;
     private String name;
 
@@ -48,12 +50,18 @@ public class PacketRename implements BasePacket {
 
             if(stack.isEmpty() || !(stack.getItem() instanceof BackpackItem))
                 return;
+            if(player.containerMenu != player.inventoryMenu)
+                return;
+
+            String name = this.name == null ? null : this.name.trim();
+            if(name != null && name.length() > MAX_NAME_LENGTH)
+                name = name.substring(0, MAX_NAME_LENGTH);
 
             stack = stack.copy();
-            if(this.name == null || this.name.isEmpty() || this.name.equals(TextComponents.item(stack.getItem()).format()))
+            if(name == null || name.isEmpty() || name.equals(TextComponents.item(stack.getItem()).format()))
                 stack.remove(DataComponents.CUSTOM_NAME);
             else
-                stack.set(DataComponents.CUSTOM_NAME, TextComponents.string(this.name).get());
+                stack.set(DataComponents.CUSTOM_NAME, TextComponents.string(name).get());
             player.setItemInHand(this.hand, stack);
         }
     }
