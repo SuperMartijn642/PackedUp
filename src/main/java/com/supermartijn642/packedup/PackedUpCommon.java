@@ -80,7 +80,7 @@ public class PackedUpCommon {
     /**
      * Upgrades the old pre-1.20.5 nbt data to the new data component
      */
-    private static void updateOldBackpack(ItemStack stack){
+    public static void updateOldBackpack(ItemStack stack){
         // Check the item nbt for a backpack id from before 1.20.6
         if(stack.has(DataComponents.CUSTOM_DATA)){
             CustomData data = stack.get(DataComponents.CUSTOM_DATA);
