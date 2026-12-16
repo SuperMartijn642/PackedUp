@@ -18,7 +18,7 @@
   "packedup.item.copperbackpack": "Медный рюкзак",
   "packedup.keys.openbag": "Открыть рюкзак",
   "packedup.rename_screen.name_field": "Название рюкзака:",
-  "packedup.keys.category": "Packed Up",
+  "key.category.packedup.keys": "Packed Up",
   "packedup.advancement.basic_backpack.title": "Packing Up!",
   "packedup.advancement.silver_or_gold_backpack.title": "Рюкзак от Gucci",
   "packedup.advancement.obsidian_backpack.title": "Наибольший из всех",
