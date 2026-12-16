@@ -3,6 +3,7 @@ package com.supermartijn642.packedup.storage;
 import com.supermartijn642.core.util.Holder;
 import com.supermartijn642.packedup.BackpackItem;
 import com.supermartijn642.packedup.BackpackType;
+import com.supermartijn642.packedup.PackedUp;
 import com.supermartijn642.packedup.PackedUpConfig;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerWorldEvents;
 import net.minecraft.server.level.ServerLevel;
@@ -63,7 +64,17 @@ public class BackpackStorageManager {
 
     public static int createInventoryIndex(BackpackType type){
         int index = inventoryIndex++;
-        inventories.put(index, new BackpackInventory(false, index, type.getSlots()));
+        BackpackInventory inventory = new BackpackInventory(false, index, type.getSlots());
+        inventories.put(index, inventory);
+
+        // Write the inventory straight away to reserve the index
+        try{
+            Files.createDirectories(directory);
+        }catch(IOException e){
+            PackedUp.LOGGER.error("Failed to create backpack inventory directory '" + directory + "'!", e);
+            return index;
+        }
+        inventory.save(directory.resolve("inventory" + index + ".nbt"));
         return index;
     }
 
