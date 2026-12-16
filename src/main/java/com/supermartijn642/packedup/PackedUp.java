@@ -17,6 +17,7 @@ import com.supermartijn642.packedup.storage.BackpackInventory;
 import net.minecraft.util.text.ITextComponent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.event.FMLPreInitializationEvent;
+import org.apache.logging.log4j.Logger;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -26,6 +27,8 @@ import java.util.Set;
  */
 @Mod(modid = Tags.MOD_ID, name = Tags.MOD_NAME, version = Tags.MOD_VERSION, dependencies = "required-after:forge@" + Tags.FORGE_DEPENDENCY + ";required-after:supermartijn642corelib@" + Tags.CORE_LIBRARY_DEPENDENCY + ";required-after:supermartijn642configlib@" + Tags.CONFIG_LIBRARY_DEPENDENCY)
 public class PackedUp {
+
+    public static final Logger LOGGER = CommonUtils.getLogger("packedup");
 
     public static final PacketChannel CHANNEL = PacketChannel.create("packedup");
 
