@@ -170,6 +170,22 @@ public class BackpackStorageManager {
         }
     }
 
+    public static int getDepth(int index, int limit){
+        if(limit <= 0)
+            return 0;
+        BackpackInventory inventory = getInventory(index);
+        if(inventory == null)
+            return 0;
+
+        int depth = 0;
+        for(int id : inventory.bagsDirectlyInThisBag){
+            depth = Math.max(depth, getDepth(id, limit - 1) + 1);
+            if(depth >= limit)
+                break;
+        }
+        return depth;
+    }
+
     public static void onInsert(int index, int to){
         BackpackInventory inventory = getInventory(index);
         BackpackInventory parent = getInventory(to);
