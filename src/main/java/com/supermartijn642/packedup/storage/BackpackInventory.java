@@ -65,19 +65,8 @@ public class BackpackInventory {
         ItemStack result = stack.copy();
         stack.shrink(count);
 
-        if(!this.remote && result.getItem() instanceof BackpackItem && result.getOrCreateTag().contains("packedup:invIndex")){
-            int index = result.getOrCreateTag().getInt("packedup:invIndex");
-            boolean contains = false;
-            for(ItemStack stack1 : this.stacks){
-                if(stack1.getItem() instanceof BackpackItem && stack1.getOrCreateTag().contains("packedup:invIndex")
-                    && stack1.getOrCreateTag().getInt("packedup:invIndex") == index){
-                    contains = true;
-                    break;
-                }
-            }
-            if(!contains)
-                BackpackStorageManager.onExtract(index, this.inventoryIndex);
-        }
+        if(!this.remote)
+            this.checkExtractedBags();
         result.setCount(count);
         return result;
     }
@@ -110,6 +99,8 @@ public class BackpackInventory {
             compound.put("stack" + slot, this.stacks.get(slot).save(new CompoundTag()));
         compound.putIntArray("bagsInThisBag", Lists.newArrayList(this.bagsInThisBag));
         compound.putIntArray("bagsThisBagIsIn", Lists.newArrayList(this.bagsThisBagIsIn));
+        compound.putIntArray("bagsDirectlyInThisBag", Lists.newArrayList(this.bagsDirectlyInThisBag));
+        compound.putIntArray("bagsThisBagIsDirectlyIn", Lists.newArrayList(this.bagsThisBagIsDirectlyIn));
         compound.putInt("layer", this.layer);
         try{
             NbtIo.write(compound, file);
@@ -134,33 +125,51 @@ public class BackpackInventory {
         Arrays.stream(compound.getIntArray("bagsInThisBag")).forEach(this.bagsInThisBag::add);
         this.bagsThisBagIsIn.clear();
         Arrays.stream(compound.getIntArray("bagsThisBagIsIn")).forEach(this.bagsThisBagIsIn::add);
+        this.bagsDirectlyInThisBag.clear();
+        Arrays.stream(compound.getIntArray("bagsDirectlyInThisBag")).forEach(this.bagsDirectlyInThisBag::add);
+        this.bagsThisBagIsDirectlyIn.clear();
+        Arrays.stream(compound.getIntArray("bagsThisBagIsDirectlyIn")).forEach(this.bagsThisBagIsDirectlyIn::add);
         this.layer = compound.getInt("layer");
     }
 
     public void setStackInSlot(int slot, ItemStack stack){
-        ItemStack oldStack = this.stacks.get(slot);
-        this.stacks.set(slot, ItemStack.EMPTY);
-
-        if(!this.remote && oldStack.getItem() instanceof BackpackItem && oldStack.getOrCreateTag().contains("packedup:invIndex")){
-            int index = oldStack.getOrCreateTag().getInt("packedup:invIndex");
-            boolean contains = false;
-            for(ItemStack stack1 : this.stacks){
-                if(stack1.getItem() instanceof BackpackItem && stack1.getOrCreateTag().contains("packedup:invIndex")
-                    && stack1.getOrCreateTag().getInt("packedup:invIndex") == index){
-                    contains = true;
-                    break;
-                }
-            }
-            if(!contains)
-                BackpackStorageManager.onExtract(index, this.inventoryIndex);
-        }
-
         this.stacks.set(slot, stack);
+
+        if(!this.remote)
+            this.checkExtractedBags();
 
         if(!this.remote && stack.getItem() instanceof BackpackItem && stack.getOrCreateTag().contains("packedup:invIndex")){
             int index = stack.getOrCreateTag().getInt("packedup:invIndex");
             if(!this.bagsDirectlyInThisBag.contains(index))
                 BackpackStorageManager.onInsert(index, this.inventoryIndex);
+        }
+    }
+
+    private void checkExtractedBags(){
+        if(this.bagsDirectlyInThisBag.isEmpty())
+            return;
+
+        List<Integer> extracted = null;
+        for(int index : this.bagsDirectlyInThisBag){
+            if(BackpackStorageManager.getInventory(index) == null)
+                continue;
+            boolean contains = false;
+            for(ItemStack stack : this.stacks){
+                if(stack.getItem() instanceof BackpackItem && stack.getOrCreateTag().contains("packedup:invIndex")
+                    && stack.getOrCreateTag().getInt("packedup:invIndex") == index){
+                    contains = true;
+                    break;
+                }
+            }
+            if(!contains){
+                if(extracted == null)
+                    extracted = new ArrayList<>();
+                extracted.add(index);
+            }
+        }
+        if(extracted != null){
+            for(int index : extracted)
+                BackpackStorageManager.onExtract(index, this.inventoryIndex);
         }
     }
 
@@ -174,11 +183,15 @@ public class BackpackInventory {
     }
 
     private boolean isBagAllowed(ItemStack bag){
-        if(BackpackStorageManager.maxLayers.get() != -1 && this.layer >= BackpackStorageManager.maxLayers.get())
+        int maxLayers = BackpackStorageManager.maxLayers.get();
+        if(maxLayers != -1 && this.layer >= maxLayers)
             return false;
         if(!bag.getOrCreateTag().contains("packedup:invIndex"))
             return true;
         int index = bag.getOrCreateTag().getInt("packedup:invIndex");
-        return index != this.inventoryIndex && !this.bagsThisBagIsIn.contains(index);
+        if(index == this.inventoryIndex || this.bagsThisBagIsIn.contains(index))
+            return false;
+        // Account for the bags inside the inserted bag
+        return maxLayers == -1 || this.remote || this.layer + 1 + BackpackStorageManager.getDepth(index, maxLayers) <= maxLayers;
     }
 }
