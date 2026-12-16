@@ -15,6 +15,7 @@ import com.supermartijn642.packedup.screen.BackpackContainer;
 import com.supermartijn642.packedup.storage.BackpackInventory;
 import com.supermartijn642.packedup.storage.BackpackStorageManager;
 import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.recipe.v1.sync.RecipeSynchronization;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentSerialization;
@@ -59,6 +60,8 @@ public class PackedUp implements ModInitializer {
         BackpackStorageManager.registerEventListeners();
 
         register();
+        // Sync the backpack upgrade recipes to clients for recipe viewers
+        RecipeSynchronization.synchronizeRecipeSerializer(BackpackUpgradeRecipe.SERIALIZER);
         registerGenerators();
     }
 
