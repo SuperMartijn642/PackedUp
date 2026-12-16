@@ -46,9 +46,12 @@ public class PacketSetIcon implements BasePacket {
 
             if(stack.isEmpty() || !(stack.getItem() instanceof BackpackItem))
                 return;
+            if(player.containerMenu != player.inventoryMenu)
+                return;
 
+            ItemStack icon = this.icon.isEmpty() ? ItemStack.EMPTY : new ItemStack(this.icon.getItem());
             stack = stack.copy();
-            BackpackItem.setIcon(stack, this.icon);
+            BackpackItem.setIcon(stack, icon);
             player.setItemInHand(this.hand, stack);
         }
     }
