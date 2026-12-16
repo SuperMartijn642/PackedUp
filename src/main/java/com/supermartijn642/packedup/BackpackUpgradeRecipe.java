@@ -4,7 +4,6 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.item.ItemStack;
@@ -36,13 +35,10 @@ public class BackpackUpgradeRecipe extends ShapedRecipe {
     public ItemStack assemble(CraftingInput input, HolderLookup.Provider provider){
         for(int index = 0; index < input.ingredientCount(); index++){
             ItemStack stack = input.getItem(index);
-            if(!stack.isEmpty() && stack.getItem() instanceof BackpackItem && stack.has(BackpackItem.INVENTORY_ID)){
+            if(!stack.isEmpty() && stack.getItem() instanceof BackpackItem){
                 ItemStack result = this.result.copy();
-                result.set(BackpackItem.INVENTORY_ID, stack.get(BackpackItem.INVENTORY_ID));
-                if(stack.has(DataComponents.CUSTOM_NAME))
-                    result.set(DataComponents.CUSTOM_NAME, stack.get(DataComponents.CUSTOM_NAME));
-                if(stack.has(DataComponents.ENCHANTMENTS))
-                    result.set(DataComponents.ENCHANTMENTS, stack.get(DataComponents.ENCHANTMENTS));
+                result.applyComponents(stack.getComponentsPatch());
+                PackedUpCommon.updateOldBackpack(result);
                 return result;
             }
         }
