@@ -41,11 +41,12 @@ public class PackedUpCommon {
             // Track the new bag when it sits inside another bag
             if(parent != null)
                 BackpackStorageManager.onInsert(compound.getInt("packedup:invIndex"), parent.getInventoryIndex());
-        }else
-            BackpackStorageManager.getInventory(compound.getInt("packedup:invIndex")).adjustSize(type);
+        }
         int inventoryIndex = compound.getInt("packedup:invIndex");
         BackpackInventory inventory = BackpackStorageManager.getInventory(inventoryIndex);
-        CommonUtils.openContainer(new BackpackContainer(player, bagSlot, name, inventoryIndex, type, inventory.bagsInThisBag, inventory.bagsThisBagIsIn, inventory.layer));
+        int columns = type.getColumns();
+        int rows = inventory.adjustSize(type.getRows(), columns);
+        CommonUtils.openContainer(new BackpackContainer(player, bagSlot, name, inventoryIndex, type, rows, columns, inventory.bagsInThisBag, inventory.bagsThisBagIsIn, inventory.layer));
     }
 
     @SubscribeEvent

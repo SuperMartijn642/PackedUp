@@ -2,7 +2,6 @@ package com.supermartijn642.packedup.storage;
 
 import com.google.common.collect.Lists;
 import com.supermartijn642.packedup.BackpackItem;
-import com.supermartijn642.packedup.BackpackType;
 import com.supermartijn642.packedup.PackedUp;
 import net.minecraft.block.ShulkerBoxBlock;
 import net.minecraft.inventory.ItemStackHelper;
@@ -210,9 +209,30 @@ public class BackpackInventory {
         }
     }
 
-    public void adjustSize(BackpackType type){
-        while(this.stacks.size() < type.getSlots())
+    public int adjustSize(int rows, int columns){
+        int slots = rows * columns;
+        while(this.stacks.size() < slots)
             this.stacks.add(ItemStack.EMPTY);
+
+        // Move stacks outside the configured size into empty slots
+        int emptySlot = 0;
+        for(int slot = slots; slot < this.stacks.size(); slot++){
+            ItemStack stack = this.stacks.get(slot);
+            if(stack.isEmpty())
+                continue;
+            while(emptySlot < slot && !this.stacks.get(emptySlot).isEmpty())
+                emptySlot++;
+            if(emptySlot < slot){
+                this.stacks.set(emptySlot, stack);
+                this.stacks.set(slot, ItemStack.EMPTY);
+            }
+        }
+
+        // Add rows for the stacks which didn't fit
+        int lastNonEmpty = this.stacks.size() - 1;
+        while(lastNonEmpty >= slots && this.stacks.get(lastNonEmpty).isEmpty())
+            lastNonEmpty--;
+        return Math.max(rows, (lastNonEmpty + columns) / columns);
     }
 
     public List<ItemStack> getStacks(){
