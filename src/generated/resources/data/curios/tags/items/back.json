@@ -3,10 +3,10 @@
   "values": [
     "packedup:basicbackpack",
     "packedup:copperbackpack",
-    "packedup:ironbackpack",
-    "packedup:silverbackpack",
     "packedup:diamondbackpack",
     "packedup:goldbackpack",
-    "packedup:obsidianbackpack"
+    "packedup:ironbackpack",
+    "packedup:obsidianbackpack",
+    "packedup:silverbackpack"
   ]
 }
