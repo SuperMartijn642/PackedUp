@@ -51,7 +51,7 @@ public class BackpackItem extends BaseItem {
     public ItemUseResult interact(ItemStack stack, PlayerEntity player, Hand hand, World level){
         if(!player.isCrouching()){
             if(!level.isClientSide && stack.getItem() instanceof BackpackItem){
-                int bagSlot = hand == Hand.MAIN_HAND ? player.inventory.selected : -1;
+                int bagSlot = hand == Hand.MAIN_HAND ? player.inventory.selected : 40;
                 PackedUpCommon.openBackpackInventory(stack, player, bagSlot);
             }
         }else if(level.isClientSide)
