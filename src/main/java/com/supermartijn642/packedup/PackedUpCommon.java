@@ -27,12 +27,18 @@ import java.util.stream.Collectors;
 public class PackedUpCommon {
 
     public static void openBackpackInventory(ItemStack stack, Player player, int bagSlot){
+        openBackpackInventory(stack, player, bagSlot, -1);
+    }
+
+    public static void openBackpackInventory(ItemStack stack, Player player, int bagSlot, int parentInventory){
         BackpackType type = ((BackpackItem)stack.getItem()).type;
         Component name = TextComponents.itemStack(stack).get();
         CompoundTag compound = stack.getOrCreateTag();
         if(!compound.contains("packedup:invIndex") || BackpackStorageManager.getInventory(compound.getInt("packedup:invIndex")) == null){
             compound.putInt("packedup:invIndex", BackpackStorageManager.createInventoryIndex(type));
             stack.setTag(compound);
+            if(parentInventory >= 0)
+                BackpackStorageManager.onInsert(compound.getInt("packedup:invIndex"), parentInventory);
         }else
             BackpackStorageManager.getInventory(compound.getInt("packedup:invIndex")).adjustSize(type);
         int inventoryIndex = compound.getInt("packedup:invIndex");
