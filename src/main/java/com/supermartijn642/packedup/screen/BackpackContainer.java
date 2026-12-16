@@ -120,7 +120,7 @@ public class BackpackContainer extends BaseContainer {
                 if(playerSlot >= 0)
                     playerSlot += playerSlot < 27 ? 9 : -27;
                 if(!player.level.isClientSide)
-                    PackedUpCommon.openBackpackInventory(stack, player, playerSlot < 0 ? this.bagSlot : playerSlot);
+                    PackedUpCommon.openBackpackInventory(stack, player, playerSlot < 0 ? this.bagSlot : playerSlot, playerSlot < 0 ? this.inventory.getInventoryIndex() : -1);
                 return;
             }
         }
