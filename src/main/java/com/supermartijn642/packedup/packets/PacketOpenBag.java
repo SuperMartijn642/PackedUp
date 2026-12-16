@@ -32,8 +32,10 @@ public class PacketOpenBag implements BasePacket {
             Inventory inventory = player.getInventory();
             for(int i = 0; i < inventory.getContainerSize(); i++){
                 ItemStack stack = inventory.getItem(i);
-                if(stack.getItem() instanceof BackpackItem)
+                if(stack.getItem() instanceof BackpackItem){
                     PackedUpCommon.openBackpackInventory(stack, player, i);
+                    return;
+                }
             }
         }
     }
