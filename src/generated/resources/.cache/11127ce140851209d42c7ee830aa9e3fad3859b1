@@ -1,4 +1,4 @@
-// this.cache.versionId	2025-01-14T17:21:06.6238215	Core Lib Generators
+// this.cache.versionId	2026-12-16T18:52:48.8108439	Core Lib Generators
 21056ecae133a37ff5e2967b7463525cab45c4f8 data\packedup\recipe\diamond_from_silver.json
 492f52454b81a8a9ed227eb0f01733e5cc300e61 data\packedup\advancement\recipes\misc\diamond_from_basic.json
 a930aefb6c4234c7dcf88a1f322ca3aec7cacbf3 data\packedup\advancement\recipes\misc\obsidian_from_silver.json
@@ -11,7 +11,7 @@ d98ddba8291c6749842f5981c724b4212c6a4e6c data\packedup\advancement\recipes\misc\
 7f18eb08cd05946655007f824714b48e1f7ed755 assets\packedup\models\item\silverbackpack.json
 f52a53b9d21c6a6c454e34b2d32f061a8fc538fb data\packedup\recipe\obsidian_from_copper.json
 ae4678770d484a3fa27f13131923645d769e6a23 data\packedup\recipe\copper_from_basic.json
-81ea127d87487013490b548847cdadef01c0cf8d data\trinkets\tags\item\chest\back.json
+bc198c042cd8d6fe7150b73647c3ddbec7785a3e data\trinkets\tags\item\chest\back.json
 a9665414589d122fb55a87cb05c80274acc21608 data\packedup\advancement\recipes\misc\gold_from_chest.json
 d035325a1fcd7ececb7d12dcb17ff53b5976d5a3 data\packedup\recipe\diamond_from_basic.json
 7c27cce7535cbcb3f100da7bf2922f944a199d2e data\packedup\advancement\recipes\misc\diamond_from_gold.json
