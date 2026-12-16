@@ -2,9 +2,9 @@ package com.supermartijn642.packedup;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.serialization.MapCodec;
-import com.supermartijn642.core.ClientUtils;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.item.ItemModel;
+import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.special.SpecialModelRenderer;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
@@ -19,17 +19,17 @@ import java.util.Set;
 public class BackpackIconRenderer implements ItemModel.Unbaked {
 
     public static final MapCodec<BackpackIconRenderer> CODEC = MapCodec.unit(new BackpackIconRenderer());
-    private static final SpecialModelRenderer<ItemStack> ICON_RENDERER = new SpecialModelRenderer<>() {
+    private static final SpecialModelRenderer<ItemStackRenderState> ICON_RENDERER = new SpecialModelRenderer<>() {
         private static final ThreadLocal<Boolean> RECURSION_GUARD = ThreadLocal.withInitial(() -> false);
 
         @Override
-        public void render(ItemStack icon, ItemDisplayContext transformType, PoseStack poseStack, MultiBufferSource bufferSource, int combinedLight, int combinedOverlay, boolean hasFoil){
+        public void render(ItemStackRenderState state, ItemDisplayContext transformType, PoseStack poseStack, MultiBufferSource bufferSource, int combinedLight, int combinedOverlay, boolean hasFoil){
             // Render the icon
             RECURSION_GUARD.set(true);
             poseStack.pushPose();
             poseStack.translate(0.5f, 0.4f, 1);
             poseStack.scale(0.7f, 0.7f, 0.7f);
-            ClientUtils.getItemRenderer().renderStatic(icon, ItemDisplayContext.GUI, combinedLight, combinedOverlay, poseStack, bufferSource, null, 0);
+            state.render(poseStack, bufferSource, combinedLight, combinedOverlay);
             poseStack.popPose();
             RECURSION_GUARD.remove();
         }
@@ -39,7 +39,7 @@ public class BackpackIconRenderer implements ItemModel.Unbaked {
         }
 
         @Override
-        public @Nullable ItemStack extractArgument(ItemStack stack){
+        public @Nullable ItemStackRenderState extractArgument(ItemStack stack){
             return null;
         }
     };
@@ -59,8 +59,12 @@ public class BackpackIconRenderer implements ItemModel.Unbaked {
             ItemStack icon = BackpackItem.getIcon(stack);
             // Add the renderer for the icon
             if(!icon.isEmpty()){
-                renderState.newLayer().setupSpecialModel(ICON_RENDERER, icon);
-                renderState.appendModelIdentityElement(icon.getItem());
+                ItemStackRenderState iconState = new ItemStackRenderState();
+                modelResolver.updateForTopItem(iconState, icon, ItemDisplayContext.GUI, level, entity, someRandomId);
+                renderState.newLayer().setupSpecialModel(ICON_RENDERER, iconState);
+                renderState.appendModelIdentityElement(iconState.getModelIdentity());
+                if(iconState.isAnimated())
+                    renderState.setAnimated();
             }
         };
     }
