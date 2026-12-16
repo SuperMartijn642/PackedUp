@@ -1,5 +1,6 @@
 package com.supermartijn642.packedup;
 
+import com.supermartijn642.core.CommonUtils;
 import com.supermartijn642.core.gui.BaseContainerType;
 import com.supermartijn642.core.item.CreativeItemGroup;
 import com.supermartijn642.core.network.PacketChannel;
@@ -15,8 +16,6 @@ import com.supermartijn642.packedup.screen.BackpackContainer;
 import com.supermartijn642.packedup.storage.BackpackInventory;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTab;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.fml.DistExecutor;
 import net.minecraftforge.fml.InterModComms;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
@@ -64,7 +63,8 @@ public class PackedUp {
         CHANNEL.registerMessage(PacketSetIcon.class, PacketSetIcon::new, true);
 
         register();
-        DistExecutor.safeRunWhenOn(Dist.CLIENT, () -> PackedUpClient::register);
+        if(CommonUtils.getEnvironmentSide().isClient())
+            PackedUpClient.register();
         registerGenerators();
     }
 
