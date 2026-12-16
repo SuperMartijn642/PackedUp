@@ -1,5 +1,8 @@
 package com.supermartijn642.packedup;
 
+import com.google.common.cache.CacheBuilder;
+import com.google.common.cache.CacheLoader;
+import com.google.common.cache.LoadingCache;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.supermartijn642.core.ClientUtils;
@@ -9,6 +12,7 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 
@@ -18,6 +22,7 @@ import net.minecraft.world.item.ItemStack;
 public class BackpackItemRenderer implements CustomItemRenderer {
 
     private static final ThreadLocal<Boolean> RECURSION_GUARD = ThreadLocal.withInitial(() -> false);
+    private static final LoadingCache<CompoundTag,ItemStack> ICON_CACHE = CacheBuilder.newBuilder().weakKeys().build(CacheLoader.from(ItemStack::of));
 
     @Override
     public void render(ItemStack stack, ItemDisplayContext transformType, PoseStack poseStack, MultiBufferSource bufferSource, int combinedLight, int combinedOverlay){
@@ -26,7 +31,9 @@ public class BackpackItemRenderer implements CustomItemRenderer {
         // Render the icon
         if(transformType == ItemDisplayContext.GUI && !RECURSION_GUARD.get()){
             RECURSION_GUARD.set(true);
-            ItemStack icon = BackpackItem.getIcon(stack);
+            // Weak keys compare by identity, a changed icon is always a new compound
+            CompoundTag iconTag = stack.getTagElement("packedup:icon");
+            ItemStack icon = iconTag == null ? ItemStack.EMPTY : ICON_CACHE.getUnchecked(iconTag);
             if(!icon.isEmpty()){
                 poseStack.pushPose();
                 poseStack.translate(0.5f, 0.4f, 1);
