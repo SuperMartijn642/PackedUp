@@ -21,6 +21,10 @@ import java.util.List;
 public class PackedUpCommon {
 
     public static void openBackpackInventory(ItemStack stack, Player player, int bagSlot){
+        openBackpackInventory(stack, player, bagSlot, -1);
+    }
+
+    public static void openBackpackInventory(ItemStack stack, Player player, int bagSlot, int parentInventory){
         // Check the item nbt for a backpack id from before 1.20.5
         updateOldBackpack(stack);
 
@@ -30,6 +34,8 @@ public class PackedUpCommon {
         if(inventoryIndex == null || BackpackStorageManager.getInventory(inventoryIndex) == null){
             inventoryIndex = BackpackStorageManager.createInventoryIndex(type);
             stack.set(BackpackItem.INVENTORY_ID, inventoryIndex);
+            if(parentInventory >= 0)
+                BackpackStorageManager.onInsert(inventoryIndex, parentInventory);
         }else
             BackpackStorageManager.getInventory(inventoryIndex).adjustSize(type);
         BackpackInventory inventory = BackpackStorageManager.getInventory(inventoryIndex);
