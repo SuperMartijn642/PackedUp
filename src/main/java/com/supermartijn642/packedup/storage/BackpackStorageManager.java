@@ -59,7 +59,12 @@ public class BackpackStorageManager {
 
     public static int createInventoryIndex(BackpackType type){
         int index = inventoryIndex++;
-        inventories.put(index, new BackpackInventory(false, index, type.getSlots()));
+        BackpackInventory inventory = new BackpackInventory(false, index, type.getSlots());
+        inventories.put(index, inventory);
+
+        // Write the inventory straight away to reserve the index
+        directory.mkdirs();
+        inventory.save(new File(directory, "inventory" + index + ".nbt"));
         return index;
     }
 
