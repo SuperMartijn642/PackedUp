@@ -17,6 +17,8 @@ dependencies {
 
     // Trinkets
     compileOnly "curse.maven:trinkets-updated-1509777:${trinkets_file}"
+    // Trinkets Updated's event class, only needed to compile
+    compileOnly "dev.yumi.commons:yumi-commons-event:2.0.0"
     // TrashSlot
     compileOnly "curse.maven:trashslot-235577:${trashslot_file}"
     // Balm
