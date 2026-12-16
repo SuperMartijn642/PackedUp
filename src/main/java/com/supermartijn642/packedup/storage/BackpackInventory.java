@@ -3,6 +3,7 @@ package com.supermartijn642.packedup.storage;
 import com.google.common.collect.Lists;
 import com.supermartijn642.packedup.BackpackItem;
 import com.supermartijn642.packedup.BackpackType;
+import com.supermartijn642.packedup.PackedUp;
 import net.minecraft.block.ShulkerBoxBlock;
 import net.minecraft.inventory.ItemStackHelper;
 import net.minecraft.item.BlockItem;
@@ -12,6 +13,11 @@ import net.minecraft.nbt.CompressedStreamTools;
 import net.minecraft.util.NonNullList;
 
 import java.io.File;
+import java.io.IOException;
+import java.nio.file.AtomicMoveNotSupportedException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.*;
 
 /**
@@ -28,6 +34,7 @@ public class BackpackInventory {
     public Set<Integer> bagsThisBagIsIn = new HashSet<>();
     public Set<Integer> bagsThisBagIsDirectlyIn = new HashSet<>();
     public int layer;
+    private boolean readFailed;
 
     public BackpackInventory(boolean remote, int inventoryIndex, int slots, Set<Integer> bagsInThisBag, Set<Integer> bagsThisBagIsIn, int layer){
         this.remote = remote;
@@ -60,6 +67,7 @@ public class BackpackInventory {
     }
 
     public ItemStack extractItem(int slot, int amount){
+        this.readFailed = false;
         ItemStack stack = this.stacks.get(slot);
         int count = Math.min(amount, stack.getCount());
         ItemStack result = stack.copy();
@@ -93,6 +101,10 @@ public class BackpackInventory {
     }
 
     public void save(File file){
+        // Don't overwrite a file which could not be read until the contents change
+        if(this.readFailed)
+            return;
+
         CompoundNBT compound = new CompoundNBT();
         compound.putInt("stacks", this.stacks.size());
         for(int slot = 0; slot < this.stacks.size(); slot++)
@@ -102,10 +114,22 @@ public class BackpackInventory {
         compound.putIntArray("bagsDirectlyInThisBag", Lists.newArrayList(this.bagsDirectlyInThisBag));
         compound.putIntArray("bagsThisBagIsDirectlyIn", Lists.newArrayList(this.bagsThisBagIsDirectlyIn));
         compound.putInt("layer", this.layer);
+        // Write to a temporary file first, so the old file stays intact when writing fails
+        Path path = file.toPath();
+        Path tempPath = path.resolveSibling(path.getFileName() + ".tmp");
         try{
-            CompressedStreamTools.write(compound, file);
-        }catch(Exception e){
-            e.printStackTrace();
+            CompressedStreamTools.write(compound, tempPath.toFile());
+            try{
+                Files.move(tempPath, path, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+            }catch(AtomicMoveNotSupportedException e){
+                Files.move(tempPath, path, StandardCopyOption.REPLACE_EXISTING);
+            }
+        }catch(IOException e){
+            PackedUp.LOGGER.error("Failed to save backpack inventory file '" + path + "'!", e);
+            try{
+                Files.deleteIfExists(tempPath);
+            }catch(IOException ignore){
+            }
         }
     }
 
@@ -113,8 +137,20 @@ public class BackpackInventory {
         CompoundNBT compound;
         try{
             compound = CompressedStreamTools.read(file);
+            if(compound == null)
+                throw new IOException("File '" + file + "' does not exist!");
         }catch(Exception e){
-            e.printStackTrace();
+            Path path = file.toPath();
+            PackedUp.LOGGER.error("Failed to read backpack inventory file '" + path + "', it will not be overwritten until the backpack's contents change!", e);
+            this.readFailed = true;
+            // Keep a copy of the first damaged file
+            Path corruptPath = path.resolveSibling(path.getFileName() + ".corrupt");
+            try{
+                if(Files.exists(path) && !Files.exists(corruptPath))
+                    Files.copy(path, corruptPath);
+            }catch(IOException e2){
+                PackedUp.LOGGER.error("Failed to copy damaged backpack inventory file '" + path + "' to '" + corruptPath + "'!", e2);
+            }
             return;
         }
         this.stacks.clear();
@@ -133,6 +169,7 @@ public class BackpackInventory {
     }
 
     public void setStackInSlot(int slot, ItemStack stack){
+        this.readFailed = false;
         this.stacks.set(slot, stack);
 
         if(!this.remote)
