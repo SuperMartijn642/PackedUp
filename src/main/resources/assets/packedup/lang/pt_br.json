@@ -1,13 +1,13 @@
 {
-  "item.packedup.basicbackpack": "Mochila",
-  "item.packedup.ironbackpack": "Mochila de Ferro",
-  "item.packedup.copperbackpack": "Mochila de Cobre",
-  "item.packedup.silverbackpack": "Mochila de Prata",
-  "item.packedup.goldbackpack": "Mochila de Ouro",
-  "item.packedup.diamondbackpack": "Mochila de Diamante",
-  "item.packedup.obsidianbackpack": "Mochila de Obsidiana",
+  "packedup.item.basicbackpack": "Mochila",
+  "packedup.item.ironbackpack": "Mochila de Ferro",
+  "packedup.item.copperbackpack": "Mochila de Cobre",
+  "packedup.item.silverbackpack": "Mochila de Prata",
+  "packedup.item.goldbackpack": "Mochila de Ouro",
+  "packedup.item.diamondbackpack": "Mochila de Diamante",
+  "packedup.item.obsidianbackpack": "Mochila de Obsidiana",
   "gui.packedup.title": "Nome da Mochila",
   "gui.packedup.name": "Nome da Mochila:",
-  "keys.category.packedup": "Empacotar",
-  "keys.packedup.openbag": "Abrir Mochila"
+  "key.category.packedup.keys": "Empacotar",
+  "packedup.keys.openbag": "Abrir Mochila"
 }
