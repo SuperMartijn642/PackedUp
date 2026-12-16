@@ -18,6 +18,7 @@ import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 
+import javax.annotation.Nullable;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -28,12 +29,19 @@ import java.util.stream.Collectors;
 public class PackedUpCommon {
 
     public static void openBackpackInventory(ItemStack stack, EntityPlayer player, int bagSlot){
+        openBackpackInventory(stack, player, bagSlot, null);
+    }
+
+    public static void openBackpackInventory(ItemStack stack, EntityPlayer player, int bagSlot, @Nullable BackpackInventory parent){
         BackpackType type = ((BackpackItem)stack.getItem()).type;
         ITextComponent name = TextComponents.itemStack(stack).get();
         NBTTagCompound compound = stack.hasTagCompound() ? stack.getTagCompound() : new NBTTagCompound();
         if(!compound.hasKey("packedup:invIndex") || BackpackStorageManager.getInventory(compound.getInteger("packedup:invIndex")) == null){
             compound.setInteger("packedup:invIndex", BackpackStorageManager.createInventoryIndex(type));
             stack.setTagCompound(compound);
+            // Track the new bag when it sits inside another bag
+            if(parent != null)
+                BackpackStorageManager.onInsert(compound.getInteger("packedup:invIndex"), parent.getInventoryIndex());
         }else
             BackpackStorageManager.getInventory(compound.getInteger("packedup:invIndex")).adjustSize(type);
         int inventoryIndex = compound.getInteger("packedup:invIndex");
