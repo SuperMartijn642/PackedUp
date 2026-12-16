@@ -37,10 +37,11 @@ public class PackedUpCommon {
             stack.set(BackpackItem.INVENTORY_ID, inventoryIndex);
             if(parentInventory >= 0)
                 BackpackStorageManager.onInsert(inventoryIndex, parentInventory);
-        }else
-            BackpackStorageManager.getInventory(inventoryIndex).adjustSize(type);
+        }
         BackpackInventory inventory = BackpackStorageManager.getInventory(inventoryIndex);
-        CommonUtils.openContainer(new BackpackContainer(player, bagSlot, name, inventoryIndex, type, inventory.bagsInThisBag, inventory.bagsThisBagIsIn, inventory.layer));
+        int columns = type.getColumns();
+        int rows = inventory.adjustSize(type.getRows(), columns);
+        CommonUtils.openContainer(new BackpackContainer(player, bagSlot, name, inventoryIndex, type, rows, columns, inventory.bagsInThisBag, inventory.bagsThisBagIsIn, inventory.layer));
     }
 
     public static void onPlayerDeath(Player player){
