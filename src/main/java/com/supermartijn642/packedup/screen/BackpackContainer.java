@@ -130,4 +130,12 @@ public class BackpackContainer extends BaseContainer {
         }
         return super.clicked(index, dragType, clickType, player);
     }
+
+    @Override
+    public void removed(PlayerEntity player){
+        super.removed(player);
+        // Other mods may change stacks without notifying the slot
+        if(!player.level.isClientSide)
+            this.inventory.markDirty();
+    }
 }
