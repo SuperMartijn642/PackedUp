@@ -12,7 +12,7 @@
   "packedup.backpacks.info.inventory_index": "Envanter id'si: %d",
   "packedup.rename_screen.title": "Sırt Çantası Adı",
   "packedup.rename_screen.name_field": "Sırt Çantası Adı:",
-  "packedup.keys.category": "Packed Up",
+  "key.category.packedup.keys": "Packed Up",
   "packedup.keys.openbag": "Sırt Çantasını Aç",
   "packedup.advancement.basic_backpack.title": "Eşyaları Toparla!",
   "packedup.advancement.basic_backpack.description": "Sırt çantası üret",
