@@ -17,7 +17,7 @@
   "packedup.item.copperbackpack": "Мідний рюкзак",
   "packedup.keys.openbag": "Відкрити рюкзак",
   "packedup.rename_screen.name_field": "Назва рюкзака:",
-  "packedup.keys.category": "Packed Up",
+  "key.category.packedup.keys": "Packed Up",
   "packedup.advancement.basic_backpack.title": "Пакування!",
   "packedup.advancement.silver_or_gold_backpack.title": "Ґуччі рюкзак",
   "packedup.advancement.obsidian_backpack.title": "Найбільший з усіх",
