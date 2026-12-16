@@ -22,6 +22,7 @@ import net.neoforged.fml.InterModComms;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.fml.event.lifecycle.InterModEnqueueEvent;
+import org.slf4j.Logger;
 import top.theillusivec4.curios.api.SlotTypeMessage;
 
 import java.util.HashSet;
@@ -33,6 +34,8 @@ import java.util.stream.Stream;
  */
 @Mod("packedup")
 public class PackedUp {
+
+    public static final Logger LOGGER = CommonUtils.getLogger("packedup");
 
     public static final PacketChannel CHANNEL = PacketChannel.create("packedup");
 
