@@ -1,5 +1,8 @@
 package com.supermartijn642.packedup;
 
+import com.google.common.cache.CacheBuilder;
+import com.google.common.cache.CacheLoader;
+import com.google.common.cache.LoadingCache;
 import com.supermartijn642.core.ClientUtils;
 import com.supermartijn642.core.render.CustomItemRenderer;
 import net.minecraft.client.renderer.GlStateManager;
@@ -7,6 +10,7 @@ import net.minecraft.client.renderer.RenderItem;
 import net.minecraft.client.renderer.block.model.IBakedModel;
 import net.minecraft.client.renderer.block.model.ItemCameraTransforms;
 import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NBTTagCompound;
 import net.minecraftforge.fml.common.ObfuscationReflectionHelper;
 
 import java.lang.reflect.InvocationTargetException;
@@ -36,6 +40,8 @@ public class BackpackItemRenderer implements CustomItemRenderer {
     }
 
     private static final ThreadLocal<Boolean> RECURSION_GUARD = ThreadLocal.withInitial(() -> false);
+    // Keyed by the identity of the icon tag, so the tag is only decoded again when it is replaced
+    private static final LoadingCache<NBTTagCompound,ItemStack> ICON_CACHE = CacheBuilder.newBuilder().weakKeys().build(CacheLoader.from(tag -> new ItemStack(tag)));
 
     @Override
     public void render(ItemStack stack){
@@ -44,7 +50,7 @@ public class BackpackItemRenderer implements CustomItemRenderer {
         // Render the icon
         if(!RECURSION_GUARD.get()){
             RECURSION_GUARD.set(true);
-            ItemStack icon = BackpackItem.getIcon(stack);
+            ItemStack icon = stack.hasTagCompound() && stack.getTagCompound().hasKey("packedup:icon") ? ICON_CACHE.getUnchecked(stack.getTagCompound().getCompoundTag("packedup:icon")) : ItemStack.EMPTY;
             if(!icon.isEmpty()){
                 GlStateManager.pushMatrix();
                 GlStateManager.translate(0.5f, 0.4f, 1);

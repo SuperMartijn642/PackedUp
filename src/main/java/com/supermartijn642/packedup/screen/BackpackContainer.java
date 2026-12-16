@@ -130,4 +130,12 @@ public class BackpackContainer extends BaseContainer {
         }
         return super.slotClick(index, dragType, clickType, player);
     }
+
+    @Override
+    public void onContainerClosed(EntityPlayer player){
+        super.onContainerClosed(player);
+        // Other mods may change stacks without notifying the slot
+        if(!player.world.isRemote)
+            this.inventory.markDirty();
+    }
 }

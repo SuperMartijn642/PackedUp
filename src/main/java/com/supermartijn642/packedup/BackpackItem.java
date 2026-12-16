@@ -34,9 +34,9 @@ public class BackpackItem extends BaseItem implements ICapabilityProvider {
     }
 
     public static void setIcon(ItemStack stack, ItemStack icon){
-        if(icon.isEmpty())
-            stack.removeSubCompound("packedup:icon");
-        else{
+        // Always install a new tag, the renderer caches the decoded icon by tag identity
+        stack.removeSubCompound("packedup:icon");
+        if(!icon.isEmpty()){
             if(icon.hasTagCompound() && icon.getTagCompound().hasKey("packedup:icon")){
                 icon = icon.copy();
                 icon.removeSubCompound("packedup:icon");
