@@ -1,8 +1,6 @@
 package com.supermartijn642.packedup;
 
 import com.google.gson.JsonObject;
-import net.minecraft.enchantment.Enchantment;
-import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.inventory.InventoryCrafting;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.crafting.IRecipe;
@@ -14,7 +12,6 @@ import net.minecraftforge.common.crafting.JsonContext;
 import net.minecraftforge.oredict.ShapedOreRecipe;
 
 import javax.annotation.Nonnull;
-import java.util.Map;
 
 /**
  * Created 2/8/2020 by SuperMartijn642
@@ -33,11 +30,7 @@ public class BackpackUpgradeRecipe extends ShapedOreRecipe {
             ItemStack stack = inv.getStackInSlot(index);
             if(!stack.isEmpty() && stack.getItem() instanceof BackpackItem){
                 ItemStack result = this.getRecipeOutput().copy();
-                result.setTagCompound(stack.getTagCompound());
-                if(stack.hasDisplayName())
-                    result.setStackDisplayName(stack.getDisplayName());
-                for(Map.Entry<Enchantment,Integer> enchant : EnchantmentHelper.getEnchantments(stack).entrySet())
-                    result.addEnchantment(enchant.getKey(), enchant.getValue());
+                result.setTagCompound(stack.hasTagCompound() ? stack.getTagCompound().copy() : null);
                 return result;
             }
         }
