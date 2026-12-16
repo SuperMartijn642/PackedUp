@@ -15,6 +15,7 @@ import net.minecraft.util.datafix.DataFixers;
 import net.minecraft.util.datafix.fixes.References;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.BundleContents;
 import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.level.block.ShulkerBoxBlock;
 
@@ -72,21 +73,8 @@ public class BackpackInventory {
         ItemStack result = stack.copy();
         stack.shrink(count);
 
-        if(!this.remote && result.getItem() instanceof BackpackItem && result.has(BackpackItem.INVENTORY_ID)){
-            //noinspection DataFlowIssue
-            int index = result.get(BackpackItem.INVENTORY_ID);
-            boolean contains = false;
-            for(ItemStack stack1 : this.stacks){
-                //noinspection DataFlowIssue
-                if(stack1.getItem() instanceof BackpackItem && stack1.has(BackpackItem.INVENTORY_ID)
-                    && stack1.get(BackpackItem.INVENTORY_ID) == index){
-                    contains = true;
-                    break;
-                }
-            }
-            if(!contains)
-                BackpackStorageManager.onExtract(index, this.inventoryIndex);
-        }
+        if(!this.remote)
+            this.checkExtractedBags();
         result.setCount(count);
         return result;
     }
@@ -102,6 +90,16 @@ public class BackpackInventory {
             if(container != null && container.stream().anyMatch(stack1 -> stack1.getItem() instanceof BackpackItem))
                 return false;
         }
+        if(stack.has(DataComponents.BUNDLE_CONTENTS)){
+            BundleContents bundle = stack.get(DataComponents.BUNDLE_CONTENTS);
+            // Check whether the bundle contains a backpack
+            if(bundle != null){
+                for(ItemStack stack1 : bundle.items()){
+                    if(stack1.getItem() instanceof BackpackItem)
+                        return false;
+                }
+            }
+        }
         return true;
     }
 
@@ -116,6 +114,8 @@ public class BackpackInventory {
             compound.put("stack" + slot, this.stacks.get(slot).saveOptional(provider));
         compound.putIntArray("bagsInThisBag", Lists.newArrayList(this.bagsInThisBag));
         compound.putIntArray("bagsThisBagIsIn", Lists.newArrayList(this.bagsThisBagIsIn));
+        compound.putIntArray("bagsDirectlyInThisBag", Lists.newArrayList(this.bagsDirectlyInThisBag));
+        compound.putIntArray("bagsThisBagIsDirectlyIn", Lists.newArrayList(this.bagsThisBagIsDirectlyIn));
         compound.putInt("layer", this.layer);
         // Add the data version the file was written in, so it can be used by DataFixerUpper when loading backpack inventories
         compound.putInt("version", SharedConstants.getCurrentVersion().getDataVersion().getVersion());
@@ -147,36 +147,53 @@ public class BackpackInventory {
         Arrays.stream(compound.getIntArray("bagsInThisBag")).forEach(this.bagsInThisBag::add);
         this.bagsThisBagIsIn.clear();
         Arrays.stream(compound.getIntArray("bagsThisBagIsIn")).forEach(this.bagsThisBagIsIn::add);
+        this.bagsDirectlyInThisBag.clear();
+        Arrays.stream(compound.getIntArray("bagsDirectlyInThisBag")).forEach(this.bagsDirectlyInThisBag::add);
+        this.bagsThisBagIsDirectlyIn.clear();
+        Arrays.stream(compound.getIntArray("bagsThisBagIsDirectlyIn")).forEach(this.bagsThisBagIsDirectlyIn::add);
         this.layer = compound.getInt("layer");
     }
 
     public void setStackInSlot(int slot, ItemStack stack){
-        ItemStack oldStack = this.stacks.get(slot);
-        this.stacks.set(slot, ItemStack.EMPTY);
-
-        if(!this.remote && oldStack.getItem() instanceof BackpackItem && oldStack.has(BackpackItem.INVENTORY_ID)){
-            //noinspection DataFlowIssue
-            int index = oldStack.get(BackpackItem.INVENTORY_ID);
-            boolean contains = false;
-            for(ItemStack stack1 : this.stacks){
-                //noinspection DataFlowIssue
-                if(stack1.getItem() instanceof BackpackItem && stack1.has(BackpackItem.INVENTORY_ID)
-                    && stack1.get(BackpackItem.INVENTORY_ID) == index){
-                    contains = true;
-                    break;
-                }
-            }
-            if(!contains)
-                BackpackStorageManager.onExtract(index, this.inventoryIndex);
-        }
-
         this.stacks.set(slot, stack);
+
+        if(!this.remote)
+            this.checkExtractedBags();
 
         if(!this.remote && stack.getItem() instanceof BackpackItem && stack.has(BackpackItem.INVENTORY_ID)){
             //noinspection DataFlowIssue
             int index = stack.get(BackpackItem.INVENTORY_ID);
             if(!this.bagsDirectlyInThisBag.contains(index))
                 BackpackStorageManager.onInsert(index, this.inventoryIndex);
+        }
+    }
+
+    private void checkExtractedBags(){
+        if(this.bagsDirectlyInThisBag.isEmpty())
+            return;
+
+        List<Integer> extracted = null;
+        for(int index : this.bagsDirectlyInThisBag){
+            if(BackpackStorageManager.getInventory(index) == null)
+                continue;
+            boolean contains = false;
+            for(ItemStack stack : this.stacks){
+                //noinspection DataFlowIssue
+                if(stack.getItem() instanceof BackpackItem && stack.has(BackpackItem.INVENTORY_ID)
+                    && stack.get(BackpackItem.INVENTORY_ID) == index){
+                    contains = true;
+                    break;
+                }
+            }
+            if(!contains){
+                if(extracted == null)
+                    extracted = new ArrayList<>();
+                extracted.add(index);
+            }
+        }
+        if(extracted != null){
+            for(int index : extracted)
+                BackpackStorageManager.onExtract(index, this.inventoryIndex);
         }
     }
 
@@ -190,12 +207,16 @@ public class BackpackInventory {
     }
 
     private boolean isBagAllowed(ItemStack bag){
-        if(BackpackStorageManager.maxLayers.get() != -1 && this.layer >= BackpackStorageManager.maxLayers.get())
+        int maxLayers = BackpackStorageManager.maxLayers.get();
+        if(maxLayers != -1 && this.layer >= maxLayers)
             return false;
         if(!bag.has(BackpackItem.INVENTORY_ID))
             return true;
         //noinspection DataFlowIssue
         int index = bag.get(BackpackItem.INVENTORY_ID);
-        return index != this.inventoryIndex && !this.bagsThisBagIsIn.contains(index);
+        if(index == this.inventoryIndex || this.bagsThisBagIsIn.contains(index))
+            return false;
+        // Account for the bags inside the inserted bag
+        return maxLayers == -1 || this.remote || this.layer + 1 + BackpackStorageManager.getDepth(index, maxLayers) <= maxLayers;
     }
 }
