@@ -78,6 +78,8 @@ public class PackedUp {
         handler.registerMenuType("container", () -> BaseContainerType.create(
             (container, data) -> {
                 data.writeInt(container.type.ordinal());
+                data.writeInt(container.rows);
+                data.writeInt(container.columns);
                 data.writeInt(container.bagSlot);
                 data.writeString(ITextComponent.Serializer.componentToJson(container.bagName));
                 BackpackInventory inventory = container.inventory;
@@ -90,6 +92,8 @@ public class PackedUp {
             },
             (player, data) -> {
                 BackpackType type = BackpackType.values()[data.readInt()];
+                int rows = data.readInt();
+                int columns = data.readInt();
                 int bagSlot = data.readInt();
                 ITextComponent bagName = ITextComponent.Serializer.jsonToComponent(data.readString(32767));
                 int inventoryIndex = data.readInt();
@@ -102,7 +106,7 @@ public class PackedUp {
                 for(int i = 0; i < size; i++)
                     bagsThisBagIsIn.add(data.readInt());
                 int layer = data.readInt();
-                return new BackpackContainer(player, bagSlot, bagName, inventoryIndex, type, bagsInThisBag, bagsThisBagIsIn, layer);
+                return new BackpackContainer(player, bagSlot, bagName, inventoryIndex, type, rows, columns, bagsInThisBag, bagsThisBagIsIn, layer);
             }
         ));
         // Backpack enabled recipe condition
