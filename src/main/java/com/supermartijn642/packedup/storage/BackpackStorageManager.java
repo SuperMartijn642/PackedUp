@@ -157,14 +157,22 @@ public class BackpackStorageManager {
     }
 
     public static void onInsert(int index, int to){
-        getInventory(index).bagsThisBagIsDirectlyIn.add(to);
-        getInventory(to).bagsDirectlyInThisBag.add(index);
+        BackpackInventory inventory = getInventory(index);
+        BackpackInventory parent = getInventory(to);
+        if(inventory == null || parent == null)
+            return;
+        inventory.bagsThisBagIsDirectlyIn.add(to);
+        parent.bagsDirectlyInThisBag.add(index);
         updateRelativeBags(index, to);
     }
 
     public static void onExtract(int index, int from){
-        getInventory(index).bagsThisBagIsDirectlyIn.remove(from);
-        getInventory(from).bagsDirectlyInThisBag.remove(index);
+        BackpackInventory inventory = getInventory(index);
+        BackpackInventory parent = getInventory(from);
+        if(inventory == null || parent == null)
+            return;
+        inventory.bagsThisBagIsDirectlyIn.remove(from);
+        parent.bagsDirectlyInThisBag.remove(index);
         updateRelativeBags(index, from);
     }
 
@@ -178,12 +186,16 @@ public class BackpackStorageManager {
 
         for(int id : bagsBefore){
             BackpackInventory inv = getInventory(id);
+            if(inv == null)
+                continue;
             inv.bagsInThisBag.clear();
             getBagsInThisBag(id, inv.bagsInThisBag);
         }
 
         for(int id : bagsAfter){
             BackpackInventory inv = getInventory(id);
+            if(inv == null)
+                continue;
             inv.bagsThisBagIsIn.clear();
             inv.layer = getBagsThisBagIsIn(id, inv.bagsThisBagIsIn);
         }
