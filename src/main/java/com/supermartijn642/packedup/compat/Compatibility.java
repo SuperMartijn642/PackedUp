@@ -10,5 +10,7 @@ public class Compatibility {
     public static void init(){
         if(CommonUtils.getEnvironmentSide().isClient() && CommonUtils.isModLoaded("trashslot"))
             TrashSlotCompatibility.register();
+        if(CommonUtils.isModLoaded("trinkets"))
+            PackedUpTrinketsIntegration.registerDropRule();
     }
 }
