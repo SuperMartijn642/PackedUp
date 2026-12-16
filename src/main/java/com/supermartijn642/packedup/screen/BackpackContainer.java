@@ -7,6 +7,7 @@ import com.supermartijn642.packedup.PackedUp;
 import com.supermartijn642.packedup.PackedUpCommon;
 import com.supermartijn642.packedup.storage.BackpackInventory;
 import com.supermartijn642.packedup.storage.BackpackStorageManager;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ClickType;
@@ -112,6 +113,11 @@ public class BackpackContainer extends BaseContainer {
     @Override
     public void clicked(int index, int dragType, ClickType clickType, Player player){
         if(clickType == ClickType.SWAP && dragType == this.bagSlot)
+            return;
+        // Vanilla's bundle interaction doesn't check whether the backpack may be placed
+        if(clickType == ClickType.PICKUP && index >= 0 && index < this.type.getSlots()
+            && this.getCarried().getItem() instanceof BackpackItem
+            && this.getSlot(index).getItem().has(DataComponents.BUNDLE_CONTENTS))
             return;
         if(clickType == ClickType.PICKUP && dragType == 1 && index >= 0){
             ItemStack stack = this.getSlot(index).getItem();
