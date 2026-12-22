@@ -7,6 +7,7 @@ import com.supermartijn642.packedup.screen.BackpackContainer;
 import com.supermartijn642.packedup.storage.BackpackInventory;
 import com.supermartijn642.packedup.storage.BackpackStorageManager;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
@@ -69,14 +70,24 @@ public class PackedUpCommon {
                     .map(item -> ItemStack.CODEC.encodeStart(ops, item).getOrThrow())
                     .forEach(itemData::add);
 
-                e.getEntity().getPersistentData().put("packedup:backpacks", itemData);
+                // NeoForge copies the persisted tag to the new player when respawning
+                CompoundTag data = e.getEntity().getPersistentData();
+                CompoundTag persistedData = data.getCompoundOrEmpty(Player.PERSISTED_NBT_TAG);
+                persistedData.put("packedup:backpacks", itemData);
+                data.put(Player.PERSISTED_NBT_TAG, persistedData);
             }
         }
     }
 
     @SubscribeEvent
     public static void onPlayerClone(PlayerEvent.Clone e){
-        ListTag itemData = e.getOriginal().getPersistentData().getListOrEmpty("packedup:backpacks");
+        CompoundTag persistedData = e.getEntity().getPersistentData().getCompoundOrEmpty(Player.PERSISTED_NBT_TAG);
+        ListTag itemData = persistedData.getListOrEmpty("packedup:backpacks");
+        if(itemData.isEmpty())
+            return;
+
+        // Remove the backpacks so they don't get given again on the next respawn
+        persistedData.remove("packedup:backpacks");
         RegistryOps<Tag> ops = e.getEntity().registryAccess().createSerializationContext(NbtOps.INSTANCE);
         itemData.stream()
             .map(tag -> ItemStack.CODEC.decode(ops, tag))
