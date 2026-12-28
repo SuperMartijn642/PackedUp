@@ -263,7 +263,14 @@ public class BackpackInventory {
         int lastNonEmpty = this.stacks.size() - 1;
         while(lastNonEmpty >= slots && this.stacks.get(lastNonEmpty).isEmpty())
             lastNonEmpty--;
-        return Math.max(rows, (lastNonEmpty + columns) / columns);
+        rows = Math.max(rows, (lastNonEmpty + columns) / columns);
+
+        // Fill up the last row
+        while(this.stacks.size() < rows * columns){
+            this.stacks.add(ItemStack.EMPTY);
+            this.markDirty();
+        }
+        return rows;
     }
 
     public List<ItemStack> getStacks(){
