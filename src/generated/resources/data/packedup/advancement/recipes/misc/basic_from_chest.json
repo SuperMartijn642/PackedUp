@@ -1,10 +1,8 @@
 {
-  "conditions": [
-    {
-      "backpack": "basic",
-      "type": "packedup:is_backpack_enabled"
-    }
-  ],
+  "forge:condition": {
+    "backpack": "basic",
+    "type": "packedup:is_backpack_enabled"
+  },
   "parent": "minecraft:recipes/root",
   "display": {
     "icon": {

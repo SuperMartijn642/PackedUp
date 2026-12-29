@@ -1,21 +1,24 @@
 {
-  "conditions": [
-    {
-      "backpack": "gold",
-      "type": "packedup:is_backpack_enabled"
-    },
-    {
-      "condition": {
-        "backpack": "diamond",
+  "forge:condition": {
+    "conditions": [
+      {
+        "backpack": "gold",
         "type": "packedup:is_backpack_enabled"
       },
-      "type": "supermartijn642corelib:not"
-    },
-    {
-      "backpack": "obsidian",
-      "type": "packedup:is_backpack_enabled"
-    }
-  ],
+      {
+        "condition": {
+          "backpack": "diamond",
+          "type": "packedup:is_backpack_enabled"
+        },
+        "type": "supermartijn642corelib:not"
+      },
+      {
+        "backpack": "obsidian",
+        "type": "packedup:is_backpack_enabled"
+      }
+    ],
+    "type": "supermartijn642corelib:and"
+  },
   "parent": "minecraft:recipes/root",
   "display": {
     "icon": {

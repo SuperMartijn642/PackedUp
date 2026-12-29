@@ -1,14 +1,17 @@
 {
-  "conditions": [
-    {
-      "backpack": "gold",
-      "type": "packedup:is_backpack_enabled"
-    },
-    {
-      "backpack": "diamond",
-      "type": "packedup:is_backpack_enabled"
-    }
-  ],
+  "forge:condition": {
+    "conditions": [
+      {
+        "backpack": "gold",
+        "type": "packedup:is_backpack_enabled"
+      },
+      {
+        "backpack": "diamond",
+        "type": "packedup:is_backpack_enabled"
+      }
+    ],
+    "type": "supermartijn642corelib:and"
+  },
   "parent": "minecraft:recipes/root",
   "display": {
     "icon": {

@@ -1,65 +1,68 @@
 {
-  "conditions": [
-    {
-      "condition": {
-        "backpack": "basic",
+  "forge:condition": {
+    "conditions": [
+      {
+        "condition": {
+          "backpack": "basic",
+          "type": "packedup:is_backpack_enabled"
+        },
+        "type": "supermartijn642corelib:not"
+      },
+      {
+        "condition": {
+          "backpack": "iron",
+          "type": "packedup:is_backpack_enabled"
+        },
+        "type": "supermartijn642corelib:not"
+      },
+      {
+        "condition": {
+          "conditions": [
+            {
+              "backpack": "copper",
+              "type": "packedup:is_backpack_enabled"
+            },
+            {
+              "registry": "minecraft:item",
+              "tag": "c:ingots/copper",
+              "type": "supermartijn642corelib:tag_populated"
+            }
+          ],
+          "type": "supermartijn642corelib:and"
+        },
+        "type": "supermartijn642corelib:not"
+      },
+      {
+        "condition": {
+          "conditions": [
+            {
+              "backpack": "silver",
+              "type": "packedup:is_backpack_enabled"
+            },
+            {
+              "registry": "minecraft:item",
+              "tag": "c:ingots/silver",
+              "type": "supermartijn642corelib:tag_populated"
+            }
+          ],
+          "type": "supermartijn642corelib:and"
+        },
+        "type": "supermartijn642corelib:not"
+      },
+      {
+        "condition": {
+          "backpack": "gold",
+          "type": "packedup:is_backpack_enabled"
+        },
+        "type": "supermartijn642corelib:not"
+      },
+      {
+        "backpack": "diamond",
         "type": "packedup:is_backpack_enabled"
-      },
-      "type": "supermartijn642corelib:not"
-    },
-    {
-      "condition": {
-        "backpack": "iron",
-        "type": "packedup:is_backpack_enabled"
-      },
-      "type": "supermartijn642corelib:not"
-    },
-    {
-      "condition": {
-        "conditions": [
-          {
-            "backpack": "copper",
-            "type": "packedup:is_backpack_enabled"
-          },
-          {
-            "registry": "minecraft:item",
-            "tag": "c:ingots/copper",
-            "type": "supermartijn642corelib:tag_populated"
-          }
-        ],
-        "type": "supermartijn642corelib:and"
-      },
-      "type": "supermartijn642corelib:not"
-    },
-    {
-      "condition": {
-        "conditions": [
-          {
-            "backpack": "silver",
-            "type": "packedup:is_backpack_enabled"
-          },
-          {
-            "registry": "minecraft:item",
-            "tag": "c:ingots/silver",
-            "type": "supermartijn642corelib:tag_populated"
-          }
-        ],
-        "type": "supermartijn642corelib:and"
-      },
-      "type": "supermartijn642corelib:not"
-    },
-    {
-      "condition": {
-        "backpack": "gold",
-        "type": "packedup:is_backpack_enabled"
-      },
-      "type": "supermartijn642corelib:not"
-    },
-    {
-      "backpack": "diamond",
-      "type": "packedup:is_backpack_enabled"
-    }
-  ],
+      }
+    ],
+    "type": "supermartijn642corelib:and"
+  },
   "parent": "minecraft:recipes/root",
   "display": {
     "icon": {

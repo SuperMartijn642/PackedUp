@@ -1,17 +1,20 @@
 {
-  "conditions": [
-    {
-      "condition": {
-        "backpack": "basic",
-        "type": "packedup:is_backpack_enabled"
+  "forge:condition": {
+    "conditions": [
+      {
+        "condition": {
+          "backpack": "basic",
+          "type": "packedup:is_backpack_enabled"
+        },
+        "type": "supermartijn642corelib:not"
       },
-      "type": "supermartijn642corelib:not"
-    },
-    {
-      "backpack": "iron",
-      "type": "packedup:is_backpack_enabled"
-    }
-  ],
+      {
+        "backpack": "iron",
+        "type": "packedup:is_backpack_enabled"
+      }
+    ],
+    "type": "supermartijn642corelib:and"
+  },
   "parent": "minecraft:recipes/root",
   "display": {
     "icon": {

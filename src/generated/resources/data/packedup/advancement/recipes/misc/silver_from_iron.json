@@ -1,24 +1,27 @@
 {
-  "conditions": [
-    {
-      "backpack": "iron",
-      "type": "packedup:is_backpack_enabled"
-    },
-    {
-      "conditions": [
-        {
-          "backpack": "silver",
-          "type": "packedup:is_backpack_enabled"
-        },
-        {
-          "registry": "minecraft:item",
-          "tag": "c:ingots/silver",
-          "type": "supermartijn642corelib:tag_populated"
-        }
-      ],
-      "type": "supermartijn642corelib:and"
-    }
-  ],
+  "forge:condition": {
+    "conditions": [
+      {
+        "backpack": "iron",
+        "type": "packedup:is_backpack_enabled"
+      },
+      {
+        "conditions": [
+          {
+            "backpack": "silver",
+            "type": "packedup:is_backpack_enabled"
+          },
+          {
+            "registry": "minecraft:item",
+            "tag": "c:ingots/silver",
+            "type": "supermartijn642corelib:tag_populated"
+          }
+        ],
+        "type": "supermartijn642corelib:and"
+      }
+    ],
+    "type": "supermartijn642corelib:and"
+  },
   "parent": "minecraft:recipes/root",
   "display": {
     "icon": {

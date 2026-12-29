@@ -1,45 +1,48 @@
 {
-  "conditions": [
-    {
-      "backpack": "iron",
-      "type": "packedup:is_backpack_enabled"
-    },
-    {
-      "condition": {
-        "conditions": [
-          {
-            "backpack": "silver",
-            "type": "packedup:is_backpack_enabled"
-          },
-          {
-            "registry": "minecraft:item",
-            "tag": "c:ingots/silver",
-            "type": "supermartijn642corelib:tag_populated"
-          }
-        ],
-        "type": "supermartijn642corelib:and"
-      },
-      "type": "supermartijn642corelib:not"
-    },
-    {
-      "condition": {
-        "backpack": "gold",
+  "forge:condition": {
+    "conditions": [
+      {
+        "backpack": "iron",
         "type": "packedup:is_backpack_enabled"
       },
-      "type": "supermartijn642corelib:not"
-    },
-    {
-      "condition": {
-        "backpack": "diamond",
-        "type": "packedup:is_backpack_enabled"
+      {
+        "condition": {
+          "conditions": [
+            {
+              "backpack": "silver",
+              "type": "packedup:is_backpack_enabled"
+            },
+            {
+              "registry": "minecraft:item",
+              "tag": "c:ingots/silver",
+              "type": "supermartijn642corelib:tag_populated"
+            }
+          ],
+          "type": "supermartijn642corelib:and"
+        },
+        "type": "supermartijn642corelib:not"
       },
-      "type": "supermartijn642corelib:not"
-    },
-    {
-      "backpack": "obsidian",
-      "type": "packedup:is_backpack_enabled"
-    }
-  ],
+      {
+        "condition": {
+          "backpack": "gold",
+          "type": "packedup:is_backpack_enabled"
+        },
+        "type": "supermartijn642corelib:not"
+      },
+      {
+        "condition": {
+          "backpack": "diamond",
+          "type": "packedup:is_backpack_enabled"
+        },
+        "type": "supermartijn642corelib:not"
+      },
+      {
+        "backpack": "obsidian",
+        "type": "packedup:is_backpack_enabled"
+      }
+    ],
+    "type": "supermartijn642corelib:and"
+  },
   "parent": "minecraft:recipes/root",
   "display": {
     "icon": {
