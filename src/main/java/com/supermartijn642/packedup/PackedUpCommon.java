@@ -6,6 +6,7 @@ import com.supermartijn642.packedup.extensions.PackedUpPlayer;
 import com.supermartijn642.packedup.screen.BackpackContainer;
 import com.supermartijn642.packedup.storage.BackpackInventory;
 import com.supermartijn642.packedup.storage.BackpackStorageManager;
+import com.supermartijn642.papyrus.api.value.Size;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Prediction;
@@ -39,9 +40,8 @@ public class PackedUpCommon {
                 BackpackStorageManager.onInsert(inventoryIndex, parentInventory);
         }
         BackpackInventory inventory = BackpackStorageManager.getInventory(inventoryIndex);
-        int columns = type.getColumns();
-        int rows = inventory.adjustSize(type.getRows(), columns);
-        CommonUtils.openContainer(new BackpackContainer(player, bagSlot, name, inventoryIndex, type, rows, columns, inventory.bagsInThisBag, inventory.bagsThisBagIsIn, inventory.layer));
+        Size size = inventory.adjustSize(type.getRows(), type.getColumns());
+        CommonUtils.openContainer(new BackpackContainer(player, bagSlot, name, inventoryIndex, type, size.rows(), size.columns(), inventory.bagsInThisBag, inventory.bagsThisBagIsIn, inventory.layer));
     }
 
     public static void onPlayerDeath(Player player){

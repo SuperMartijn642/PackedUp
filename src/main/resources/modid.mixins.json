@@ -10,6 +10,7 @@
     "ServerPlayerMixin"
   ],
   "client": [
+    "CreativeModeTabsAccessor",
     "GuiMixin",
     "MouseHandlerAccessor"
   ],
