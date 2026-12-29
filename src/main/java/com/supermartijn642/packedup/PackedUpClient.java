@@ -4,6 +4,7 @@ import com.supermartijn642.core.ClientUtils;
 import com.supermartijn642.core.gui.WidgetContainerScreen;
 import com.supermartijn642.core.gui.WidgetScreen;
 import com.supermartijn642.core.registry.ClientRegistrationHandler;
+import com.supermartijn642.packedup.mixin.CreativeModeTabsAccessor;
 import com.supermartijn642.packedup.packets.PacketOpenBag;
 import com.supermartijn642.packedup.screen.BackpackContainerScreen;
 import com.supermartijn642.packedup.screen.customization.BackpackCustomizationScreen;
@@ -40,6 +41,11 @@ public class PackedUpClient implements ClientModInitializer {
 
     public static void openBackpackRenameScreen(InteractionHand hand){
         ClientUtils.displayScreen(WidgetScreen.of(new BackpackCustomizationScreen(hand)));
+    }
+
+    public static void refreshCreativeTabs(){
+        // The tabs get rebuilt the next time the creative inventory checks them
+        ClientUtils.queueTask(() -> CreativeModeTabsAccessor.setCachedParameters(null));
     }
 
     public static void onKey(){
