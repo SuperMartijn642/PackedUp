@@ -119,7 +119,7 @@ public class BackpackContainer extends BaseContainer {
         if(input == ContainerInput.SWAP && buttonNum == this.bagSlot)
             return;
         // Vanilla's bundle interaction doesn't check whether the backpack may be placed
-        if(input == ContainerInput.PICKUP && slot >= 0 && slot < this.type.getSlots()
+        if(input == ContainerInput.PICKUP && slot >= 0 && slot < this.rows * this.columns
             && this.getCarried().getItem() instanceof BackpackItem
             && this.getSlot(slot).getItem().has(DataComponents.BUNDLE_CONTENTS))
             return;
