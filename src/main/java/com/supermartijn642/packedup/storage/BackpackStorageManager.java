@@ -30,7 +30,11 @@ public class BackpackStorageManager {
     private static final HashMap<Integer,BackpackInventory> inventories = new HashMap<>();
     private static int inventoryIndex = 0;
 
-    public static final Supplier<Integer> maxLayers = () -> PackedUpConfig.allowBagInBag.get() ? PackedUpConfig.maxBagInBagLayer.get() : 0;
+    public static final Supplier<Integer> maxLayers = () -> getMaxLayers(PackedUpConfig.allowBagInBag.get(), PackedUpConfig.maxBagInBagLayer.get());
+
+    public static int getMaxLayers(boolean allowBagInBag, int maxBagInBagLayer){
+        return allowBagInBag ? maxBagInBagLayer : 0;
+    }
 
     public static void registerEventListeners(){
         ServerLevelEvents.LOAD.register((server, level) -> onLevelLoad(level));
