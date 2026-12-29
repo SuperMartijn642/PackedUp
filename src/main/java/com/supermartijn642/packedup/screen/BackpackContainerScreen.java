@@ -17,6 +17,14 @@ public class BackpackContainerScreen extends BaseContainerWidget<BackpackContain
 
     private static final ResourceLocation CORNERS = ResourceLocation.fromNamespaceAndPath("packedup", "textures/gui/corners.png");
 
+    public static int getWidth(int columns){
+        return columns > 9 ? 14 + columns * 18 : 176;
+    }
+
+    public static int getHeight(int rows){
+        return 112 + 18 * rows;
+    }
+
     private Component displayName;
 
     public BackpackContainerScreen(){
@@ -36,12 +44,12 @@ public class BackpackContainerScreen extends BaseContainerWidget<BackpackContain
 
     @Override
     public int width(){
-        return this.container.columns > 9 ? 14 + this.container.columns * 18 : 176;
+        return getWidth(this.container.columns);
     }
 
     @Override
     public int height(){
-        return 112 + 18 * this.container.rows;
+        return getHeight(this.container.rows);
     }
 
     @Override
