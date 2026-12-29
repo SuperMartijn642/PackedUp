@@ -3,7 +3,9 @@ package com.supermartijn642.packedup.storage;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.Dynamic;
 import com.supermartijn642.packedup.BackpackItem;
+import com.supermartijn642.packedup.BackpackType;
 import com.supermartijn642.packedup.PackedUp;
+import com.supermartijn642.papyrus.api.value.Size;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
@@ -249,7 +251,7 @@ public class BackpackInventory {
         }
     }
 
-    public int adjustSize(int rows, int columns){
+    public Size adjustSize(int rows, int columns){
         int slots = rows * columns;
         while(this.stacks.size() < slots){
             this.stacks.add(ItemStack.EMPTY);
@@ -271,11 +273,19 @@ public class BackpackInventory {
             }
         }
 
-        // Add rows for the stacks which didn't fit
-        int lastNonEmpty = this.stacks.size() - 1;
-        while(lastNonEmpty >= slots && this.stacks.get(lastNonEmpty).isEmpty())
-            lastNonEmpty--;
-        return Math.max(rows, (lastNonEmpty + columns) / columns);
+        // Make space for the stacks which didn't fit, only add the rows which are needed at the maximum width
+        int usedSlots = this.stacks.size();
+        while(usedSlots > slots && this.stacks.get(usedSlots - 1).isEmpty())
+            usedSlots--;
+        rows = Math.max(rows, (usedSlots + BackpackType.MAX_COLUMNS - 1) / BackpackType.MAX_COLUMNS);
+        columns = Math.max(columns, (usedSlots + rows - 1) / rows);
+
+        // Fill up the last row
+        while(this.stacks.size() < rows * columns){
+            this.stacks.add(ItemStack.EMPTY);
+            this.markDirty();
+        }
+        return new Size(rows, columns);
     }
 
     public List<ItemStack> getStacks(){
@@ -290,9 +300,13 @@ public class BackpackInventory {
         return this.dirty;
     }
 
+    public static boolean isLayerAllowed(int layer, int maxLayers){
+        return maxLayers == -1 || layer < maxLayers;
+    }
+
     private boolean isBagAllowed(ItemStack bag){
         int maxLayers = BackpackStorageManager.maxLayers.get();
-        if(maxLayers != -1 && this.layer >= maxLayers)
+        if(!isLayerAllowed(this.layer, maxLayers))
             return false;
         if(!bag.has(BackpackItem.INVENTORY_ID))
             return true;
