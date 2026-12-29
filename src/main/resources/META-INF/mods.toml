@@ -50,11 +50,12 @@ description='''${mod_description}'''
     modId="supermartijn642corelib"
     mandatory=true
     versionRange="${core_library_dependency}"
-    ordering="NONE"
+    # Load after Core Lib, so disabled backpacks are removed from the creative tab after Core Lib has added them
+    ordering="AFTER"
     side="BOTH"
-# Add a dependency on SuperMartijn642's Config Lib
+# Add a dependency on Papyrus
 [[dependencies.${mod_id}]]
-    modId="supermartijn642configlib"
+    modId="papyrus"
     mandatory=true
     versionRange="${config_library_dependency}"
     ordering="NONE"
