@@ -15,10 +15,16 @@ import com.supermartijn642.packedup.packets.PacketSetIcon;
 import com.supermartijn642.packedup.screen.BackpackContainer;
 import com.supermartijn642.packedup.storage.BackpackInventory;
 import com.supermartijn642.packedup.storage.BackpackStorageManager;
+import com.supermartijn642.papyrus.api.Papyrus;
 import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.event.Event;
+import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroupEntries;
+import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.ItemStack;
 import org.slf4j.Logger;
 
 import java.util.HashSet;
@@ -56,6 +62,12 @@ public class PackedUp implements ModInitializer {
 
     @Override
     public void onInitialize(){
+        Papyrus.register(PackedUpConfig.class);
+        // Core Lib adds all backpacks to the creative tab, remove the disabled ones after that
+        ResourceLocation removePhase = ResourceLocation.fromNamespaceAndPath("packedup", "remove_disabled_backpacks");
+        ItemGroupEvents.MODIFY_ENTRIES_ALL.addPhaseOrdering(Event.DEFAULT_PHASE, removePhase);
+        ItemGroupEvents.MODIFY_ENTRIES_ALL.register(removePhase, PackedUp::removeDisabledBackpacks);
+
         CHANNEL.registerMessage(PacketRename.class, PacketRename::new, true);
         CHANNEL.registerMessage(PacketOpenBag.class, PacketOpenBag::new, true);
         CHANNEL.registerMessage(PacketSetIcon.class, PacketSetIcon::new, true);
@@ -66,6 +78,17 @@ public class PackedUp implements ModInitializer {
 
         register();
         registerGenerators();
+    }
+
+    private static void removeDisabledBackpacks(CreativeModeTab tab, FabricItemGroupEntries entries){
+        if(tab != ITEM_GROUP)
+            return;
+        entries.getDisplayStacks().removeIf(PackedUp::isDisabledBackpack);
+        entries.getSearchTabStacks().removeIf(PackedUp::isDisabledBackpack);
+    }
+
+    private static boolean isDisabledBackpack(ItemStack stack){
+        return stack.getItem() instanceof BackpackItem backpack && !backpack.type.isEnabled();
     }
 
     private static void register(){
