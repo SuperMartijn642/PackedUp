@@ -1,3 +1,13 @@
+### Packed Up 1.1.4
+- Packed Up now requires Papyrus instead of SuperMartijn642's Config Library
+- Config options now apply without restarting the game or rejoining the world
+- Worlds can now have their own config values
+- Rows and columns of backpacks are now one size option in the config
+- Added previews of backpacks and other options to the config screen
+- Backpacks holding more items than their size now get wider before getting extra rows
+- Fixed backpacks kept on death being lost with NeoForge 26.4.0.16-beta and newer
+- Fixed crash when opening a full backpack after lowering its columns in the config
+
 ### Packed Up 1.1.3
 - Items no longer disappear from backpacks when their rows or columns are lowered in the config
 - Improved world saving performance with many backpacks
