@@ -1,4 +1,4 @@
-// this.cache.versionId	2026-12-16T18:52:48.8108439	Core Lib Generators
+// this.cache.versionId	2026-12-29T17:03:27.203058	Core Lib Generators
 21056ecae133a37ff5e2967b7463525cab45c4f8 data\packedup\recipe\diamond_from_silver.json
 492f52454b81a8a9ed227eb0f01733e5cc300e61 data\packedup\advancement\recipes\misc\diamond_from_basic.json
 a930aefb6c4234c7dcf88a1f322ca3aec7cacbf3 data\packedup\advancement\recipes\misc\obsidian_from_silver.json
@@ -66,4 +66,4 @@ b76d10219b1f35864d46cbf43b204b502b67f256 data\packedup\recipe\obsidian_from_silv
 05a15539851b6ff4c953d7199cc76511fbc41f80 data\packedup\advancement\recipes\misc\copper_from_basic.json
 547b600e54ac44d51958fcd4056967c4ae2eeaa1 data\packedup\advancement\iron_or_copper_backpack.json
 aa8f43dd8f38a67043bd549a68498b388f78506f assets\minecraft\atlases\blocks.json
-6839a4ea0887e1c7a80498e48267b5c5b894fbf6 assets\packedup\lang\en_us.json
+a25ff7eda89bec76d2acbdee7ee9545d3f2ca903 assets\packedup\lang\en_us.json
