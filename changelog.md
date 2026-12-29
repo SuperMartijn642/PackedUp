@@ -1,3 +1,7 @@
+### Packed Up 1.1.4
+- Fixed crash on startup with MixinBooter 10.7 and older
+- Fixed backpacks opening as an empty screen after making them smaller in the config
+
 ### Packed Up 1.1.3
 - Items no longer disappear from backpacks when their rows or columns are lowered in the config
 - Improved world saving performance with many backpacks
