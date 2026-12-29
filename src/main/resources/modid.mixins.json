@@ -7,6 +7,7 @@
     "ItemEntityMixin"
   ],
   "client": [
+    "CreativeModeTabsAccessor",
     "GuiMixin",
     "MouseHandlerAccessor"
   ],

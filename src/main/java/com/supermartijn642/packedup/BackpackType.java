@@ -4,32 +4,28 @@ import com.supermartijn642.core.registry.RegistrationHandler;
 import net.minecraft.world.item.Item;
 
 import java.util.Locale;
-import java.util.function.Supplier;
 
 /**
  * Created 2/7/2020 by SuperMartijn642
  */
 public enum BackpackType {
 
-    BASIC(() -> PackedUpConfig.basicEnable.get(), 3, 9, () -> PackedUpConfig.basicRows.get(), () -> PackedUpConfig.basicColumns.get()),
-    IRON(() -> PackedUpConfig.ironEnable.get(), 4, 9, () -> PackedUpConfig.ironRows.get(), () -> PackedUpConfig.ironColumns.get()),
-    COPPER(() -> PackedUpConfig.copperEnable.get(), 4, 9, () -> PackedUpConfig.copperRows.get(), () -> PackedUpConfig.copperColumns.get()),
-    SILVER(() -> PackedUpConfig.silverEnable.get(), 5, 9, () -> PackedUpConfig.silverRows.get(), () -> PackedUpConfig.silverColumns.get()),
-    GOLD(() -> PackedUpConfig.goldEnable.get(), 5, 9, () -> PackedUpConfig.goldRows.get(), () -> PackedUpConfig.goldColumns.get()),
-    DIAMOND(() -> PackedUpConfig.diamondEnable.get(), 7, 9, () -> PackedUpConfig.diamondRows.get(), () -> PackedUpConfig.diamondColumns.get()),
-    OBSIDIAN(() -> PackedUpConfig.obsidianEnable.get(), 8, 9, () -> PackedUpConfig.obsidianRows.get(), () -> PackedUpConfig.obsidianColumns.get());
+    BASIC(3, 9),
+    IRON(4, 9),
+    COPPER(4, 9),
+    SILVER(5, 9),
+    GOLD(5, 9),
+    DIAMOND(7, 9),
+    OBSIDIAN(8, 9);
 
-    private final Supplier<Boolean> enabled;
+    public static final int MAX_ROWS = 9, MAX_COLUMNS = 13;
+
     private final int defaultRows, defaultColumns;
-    private final Supplier<Integer> rows, columns;
     private Item item;
 
-    BackpackType(Supplier<Boolean> enabled, int defaultRows, int defaultColumns, Supplier<Integer> rows, Supplier<Integer> columns){
-        this.enabled = enabled;
+    BackpackType(int defaultRows, int defaultColumns){
         this.defaultRows = defaultRows;
         this.defaultColumns = defaultColumns;
-        this.rows = rows;
-        this.columns = columns;
     }
 
     public String getRegistryName(){
@@ -45,19 +41,19 @@ public enum BackpackType {
     }
 
     public boolean isEnabled(){
-        return this.enabled.get();
+        return PackedUpConfig.backpacks.get(this).enabled().get();
     }
 
     public int getRows(){
-        return this.rows.get();
+        return PackedUpConfig.backpacks.get(this).size().get().rows();
     }
 
     public int getColumns(){
-        return this.columns.get();
+        return PackedUpConfig.backpacks.get(this).size().get().columns();
     }
 
     public int getSlots(){
-        return this.getRows() * this.getColumns();
+        return PackedUpConfig.backpacks.get(this).size().get().area();
     }
 
     public Item getItem(){
