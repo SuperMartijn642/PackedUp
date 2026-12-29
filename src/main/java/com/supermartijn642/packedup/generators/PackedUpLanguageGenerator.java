@@ -2,7 +2,10 @@ package com.supermartijn642.packedup.generators;
 
 import com.supermartijn642.core.generator.LanguageGenerator;
 import com.supermartijn642.core.generator.ResourceCache;
+import com.supermartijn642.packedup.BackpackType;
 import com.supermartijn642.packedup.PackedUp;
+
+import java.util.Locale;
 
 /**
  * Created 14/11/2022 by SuperMartijn642
@@ -55,5 +58,58 @@ public class PackedUpLanguageGenerator extends LanguageGenerator {
         this.translation("packedup.advancement.diamond_backpack.description", "Craft a diamond backpack");
         this.translation("packedup.advancement.obsidian_backpack.title", "The largest of them all");
         this.translation("packedup.advancement.obsidian_backpack.description", "Craft an obsidian backpack");
+
+        // Config
+        this.translation("config.packedup.general", "General");
+        this.translation("config.packedup.general.tooltip", "Settings for all backpacks");
+        this.translation("config.packedup.general.allowBagInBag", "Backpacks in backpacks");
+        this.translation("config.packedup.general.allowBagInBag.tooltip", "Backpacks can be put inside other backpacks");
+        // No tooltip for the deepest level, that would replace the descriptions below
+        this.translation("config.packedup.general.maxBagInBagLayer", "Deepest level");
+        this.translation("config.packedup.general.maxBagInBagLayer.unlimited", "No limit");
+        this.translation("config.packedup.general.maxBagInBagLayer.any_level", "Backpacks in backpacks, as deep as you like");
+        for(int level = 1; level <= 5; level++)
+            this.translation("config.packedup.general.maxBagInBagLayer.level_" + level, "A backpack" + " in a backpack".repeat(level));
+        this.translation("config.packedup.general.keepBackpacksOnDeath", "Keep backpacks on death");
+        this.translation("config.packedup.general.keepBackpacksOnDeath.tooltip", "Players keep their backpacks when they die");
+        this.translation("config.packedup.general.canBackpacksBurn", "Backpacks can burn");
+        this.translation("config.packedup.general.canBackpacksBurn.tooltip", "Dropped backpacks are destroyed by lava and fire");
+        this.translation("config.packedup.backpacks", "Backpacks");
+        this.translation("config.packedup.backpacks.tooltip", "Which backpacks there are and how much they hold");
+        this.backpackConfig(BackpackType.BASIC, "Basic", "basic Backpack");
+        this.backpackConfig(BackpackType.IRON, "Iron", "Iron Backpack");
+        this.backpackConfig(BackpackType.COPPER, "Copper", "Copper Backpack");
+        this.backpackConfig(BackpackType.SILVER, "Silver", "Silver Backpack");
+        this.backpackConfig(BackpackType.GOLD, "Golden", "Golden Backpack");
+        this.backpackConfig(BackpackType.DIAMOND, "Diamond", "Diamond Backpack");
+        this.backpackConfig(BackpackType.OBSIDIAN, "Obsidian", "Obsidian Backpack");
+
+        // Config previews
+        this.translation("packedup.config_preview.size", "%1$s rows of %2$s, %3$s slots");
+        this.translation("packedup.config_preview.size.one_row", "1 row of %1$s, %1$s slots");
+        this.translation("packedup.config_preview.size.one_slot", "1 row of 1, 1 slot");
+        this.translation("packedup.config_preview.too_large", "Doesn't fit on your screen at this GUI scale");
+        this.translation("packedup.config_preview.disabled", "Can't be crafted");
+        this.translation("packedup.config_preview.backpack.usage", "Press left or right to pick another backpack");
+        this.translation("packedup.config_preview.level", "Level %s");
+        this.translation("packedup.config_preview.deepest_level", "Deepest level");
+        this.translation("packedup.config_preview.level.deeper", "And deeper");
+        this.translation("packedup.config_preview.level.outer", "Outer backpack");
+        this.translation("packedup.config_preview.level.off", "Backpacks can't go in backpacks");
+        this.translation("packedup.config_preview.level.usage", "Press Enter to open the backpack inside");
+        this.translation("packedup.config_preview.death.keep", "Backpacks stay in the inventory");
+        this.translation("packedup.config_preview.death.drop", "Backpacks drop with the other items");
+        this.translation("packedup.config_preview.lava.burn", "Backpacks burn in lava");
+        this.translation("packedup.config_preview.lava.float", "Backpacks float on lava");
+    }
+
+    private void backpackConfig(BackpackType type, String name, String backpack){
+        String key = "config.packedup.backpacks." + type.name().toLowerCase(Locale.ROOT);
+        this.translation(key, name);
+        this.translation(key + ".tooltip", "Settings for the " + backpack);
+        this.translation(key + ".enabled", "Enabled");
+        this.translation(key + ".enabled.tooltip", "When disabled, the " + backpack + " has no recipe and isn't in the creative tab. Ones players already have keep working");
+        this.translation(key + ".size", "Size");
+        this.translation(key + ".size.tooltip", "How many slots the " + backpack + " has. Rows first, then columns. A smaller backpack never deletes items, it keeps extra slots until they're taken out");
     }
 }
