@@ -4,6 +4,7 @@ import com.supermartijn642.core.ClientUtils;
 import com.supermartijn642.core.gui.WidgetContainerScreen;
 import com.supermartijn642.core.gui.WidgetScreen;
 import com.supermartijn642.core.registry.ClientRegistrationHandler;
+import com.supermartijn642.packedup.mixin.CreativeModeTabsAccessor;
 import com.supermartijn642.packedup.packets.PacketOpenBag;
 import com.supermartijn642.packedup.screen.BackpackContainerScreen;
 import com.supermartijn642.packedup.screen.customization.BackpackCustomizationScreen;
@@ -13,6 +14,7 @@ import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.CreativeModeTab;
 
 /**
  * Created 2/7/2020 by SuperMartijn642
@@ -40,6 +42,16 @@ public class PackedUpClient implements ClientModInitializer {
 
     public static void openBackpackRenameScreen(InteractionHand hand){
         ClientUtils.displayScreen(WidgetScreen.of(new BackpackCustomizationScreen(hand)));
+    }
+
+    public static void refreshCreativeTabs(){
+        // The tabs get rebuilt the next time the creative inventory checks them
+        ClientUtils.queueTask(() -> {
+            CreativeModeTab.ItemDisplayParameters parameters = CreativeModeTabsAccessor.getCachedParameters();
+            // Fabric API reads the parameters whilst the creative inventory is open, so make them outdated rather than removing them
+            if(parameters != null)
+                CreativeModeTabsAccessor.setCachedParameters(new CreativeModeTab.ItemDisplayParameters(parameters.enabledFeatures(), parameters.hasPermissions(), null));
+        });
     }
 
     public static void onKey(){
