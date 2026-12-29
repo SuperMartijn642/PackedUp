@@ -45,7 +45,7 @@ public class BackpackItem extends BaseItem {
     public BackpackType type;
 
     public BackpackItem(BackpackType type){
-        super(type.isEnabled() ? ItemProperties.create().maxStackSize(1).group(PackedUp.ITEM_GROUP) : ItemProperties.create().maxStackSize(1));
+        super(ItemProperties.create().maxStackSize(1).group(PackedUp.ITEM_GROUP));
         this.type = type;
     }
 

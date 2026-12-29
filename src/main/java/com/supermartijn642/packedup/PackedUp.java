@@ -14,13 +14,17 @@ import com.supermartijn642.packedup.packets.PacketRename;
 import com.supermartijn642.packedup.packets.PacketSetIcon;
 import com.supermartijn642.packedup.screen.BackpackContainer;
 import com.supermartijn642.packedup.storage.BackpackInventory;
+import com.supermartijn642.papyrus.api.Papyrus;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.ItemStack;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
+import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import org.slf4j.Logger;
 
 import java.util.HashSet;
@@ -57,7 +61,10 @@ public class PackedUp {
     public static final CreativeModeTab ITEM_GROUP = CreativeItemGroup.create("packedup", () -> basicbackpack);
 
     public PackedUp(IEventBus eventBus){
+        Papyrus.register(PackedUpConfig.class);
         eventBus.addListener(this::init);
+        // Core Lib adds all backpacks to the creative tab, remove the disabled ones after that
+        eventBus.addListener(EventPriority.LOWEST, this::removeDisabledBackpacks);
 
         CHANNEL.registerMessage(PacketRename.class, PacketRename::new, true);
         CHANNEL.registerMessage(PacketOpenBag.class, PacketOpenBag::new, true);
@@ -71,6 +78,15 @@ public class PackedUp {
 
     public void init(FMLCommonSetupEvent e){
         Compatibility.init();
+    }
+
+    public void removeDisabledBackpacks(BuildCreativeModeTabContentsEvent e){
+        if(e.getTab() != ITEM_GROUP)
+            return;
+        for(BackpackType type : BackpackType.values()){
+            if(!type.isEnabled())
+                e.remove(new ItemStack(type.getItem()), CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
+        }
     }
 
     private static void register(){
